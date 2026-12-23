@@ -10,10 +10,7 @@ import type {
   NodeRenderOverlay,
   EdgeRenderDefaults,
 } from "../renderer-document";
-import {
-  normalizeNodeRenderLabels,
-  normalizeNodeRenderOverlays,
-} from "../renderer-document";
+import { normalizeNodeRenderLabels, normalizeNodeRenderOverlays } from "../renderer-document";
 import {
   resolveGraphViewport,
   projectPoint,
@@ -59,20 +56,8 @@ const NODE_CULL_MARGIN = 64;
  * Conservative off-screen test for a link: only rejects when both endpoints lie beyond the
  * same edge of the viewport, so a link that crosses the visible area is never dropped.
  */
-function isSegmentOffscreen(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  width: number,
-  height: number,
-): boolean {
-  return (
-    (x1 < 0 && x2 < 0) ||
-    (y1 < 0 && y2 < 0) ||
-    (x1 > width && x2 > width) ||
-    (y1 > height && y2 > height)
-  );
+function isSegmentOffscreen(x1: number, y1: number, x2: number, y2: number, width: number, height: number): boolean {
+  return (x1 < 0 && x2 < 0) || (y1 < 0 && y2 < 0) || (x1 > width && x2 > width) || (y1 > height && y2 > height);
 }
 
 export class LightweightSimulationRenderer implements SimulationRenderer {
@@ -574,8 +559,12 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
       const px = point.x + this.graphPan.x;
       const py = point.y + this.graphPan.y;
       // Nothing off the canvas is worth resolving, let alone drawing.
-      if (px < -NODE_CULL_MARGIN || py < -NODE_CULL_MARGIN ||
-          px > width + NODE_CULL_MARGIN || py > height + NODE_CULL_MARGIN) {
+      if (
+        px < -NODE_CULL_MARGIN ||
+        py < -NODE_CULL_MARGIN ||
+        px > width + NODE_CULL_MARGIN ||
+        py > height + NODE_CULL_MARGIN
+      ) {
         continue;
       }
       const selected = this.selectedNodeIdSet.has(node.id);
@@ -596,7 +585,9 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         } else if (varName === "--accent-cool") {
           resolvedFill = accentCoolVar;
         } else {
-          resolvedFill = getComputedStyle(this.container || document.documentElement).getPropertyValue(varName) || (selected ? "#bb66ff" : "#39f3ff");
+          resolvedFill =
+            getComputedStyle(this.container || document.documentElement).getPropertyValue(varName) ||
+            (selected ? "#bb66ff" : "#39f3ff");
         }
       }
 
@@ -631,7 +622,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
       this.ctx.restore();
 
       // 3.5 Disegna gli overlay a matrice e booleani, e custom overlays (come le frecce della direzione!)
-      
+
       // Matrice (se abilitata)
       const matrix = node.labels.matrix;
       if (nodeState.renderMatrix && isMatrixValue(matrix)) {
@@ -639,7 +630,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         const cellSize = matrixSize / matrix.dimension;
         const startX = px - matrixSize / 2;
         const startY = py - matrixSize / 2;
-        
+
         this.ctx.save();
         for (let row = 0; row < matrix.dimension; row += 1) {
           for (let column = 0; column < matrix.dimension; column += 1) {
@@ -661,13 +652,13 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
             .slice(0, selected || totalNodes <= 24 ? undefined : 2);
           const badgeRadius = Math.max(3.5, nodeSize * (totalNodes > 64 && !selected ? 0.32 : 0.42));
           const offsetX = -(nodeSize * (totalNodes > 64 && !selected ? 1.45 : 2.2));
-          
+
           ctx.save();
           booleans.forEach(([label, value], index) => {
-            const offsetY = index * (nodeSize * 1.55) - ((booleans.length - 1) * nodeSize * 0.78);
+            const offsetY = index * (nodeSize * 1.55) - (booleans.length - 1) * nodeSize * 0.78;
             const color = value ? booleanColor(index) : "#ffffff";
             const opacity = value ? 1 : 0.2;
-            
+
             ctx.beginPath();
             ctx.arc(px + offsetX, py + offsetY, badgeRadius, 0, Math.PI * 2);
             ctx.fillStyle = color;
@@ -803,7 +794,8 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
       });
       return {
         hidden: typeof output?.hidden === "boolean" ? output.hidden : defaults.hidden,
-        className: typeof output?.className === "string" && output.className.length > 0 ? output.className : defaults.className,
+        className:
+          typeof output?.className === "string" && output.className.length > 0 ? output.className : defaults.className,
         stroke: typeof output?.stroke === "string" ? output.stroke : defaults.stroke,
         strokeWidth: typeof output?.strokeWidth === "number" ? output.strokeWidth : defaults.strokeWidth,
         strokeOpacity: typeof output?.strokeOpacity === "number" ? output.strokeOpacity : defaults.strokeOpacity,
@@ -860,7 +852,8 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         availableSensors,
         defaults,
       });
-      const renderGradient = typeof output?.renderGradient === "boolean" ? output.renderGradient : defaults.renderGradient;
+      const renderGradient =
+        typeof output?.renderGradient === "boolean" ? output.renderGradient : defaults.renderGradient;
       const renderExportEffect =
         typeof output?.renderExportEffect === "boolean" ? output.renderExportEffect : defaults.renderExportEffect;
       const resolvedVisual = computeNodeVisual(
@@ -1056,10 +1049,10 @@ function booleanColor(index: number): string {
 function isMatrixValue(value: unknown): value is { dimension: number; pixels: Record<string, string> } {
   return Boolean(
     value &&
-      typeof value === "object" &&
-      "dimension" in value &&
-      "pixels" in value &&
-      typeof (value as any).dimension === "number",
+    typeof value === "object" &&
+    "dimension" in value &&
+    "pixels" in value &&
+    typeof (value as any).dimension === "number",
   );
 }
 

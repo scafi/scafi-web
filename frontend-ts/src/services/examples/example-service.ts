@@ -121,9 +121,7 @@ function normalizeExampleGroups(groups: ExampleGroup[]): ExampleGroup[] {
 }
 
 function normalizeMatrixEntries(values: Record<string, unknown> = {}): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [name, normalizeValue(value)]),
-  );
+  return Object.fromEntries(Object.entries(values).map(([name, value]) => [name, normalizeValue(value)]));
 }
 
 function normalizeValue(value: unknown): unknown {
@@ -170,8 +168,8 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         " *      The font size for labels (e.g., 10 or graph.nodes.length > 160 ? 10 : 13)",
         " *    - showId: boolean | (context) => boolean",
         " *      Whether to show node IDs (e.g., false or graph.nodes.length <= 100)",
-        " *    - rendererType: \"standard\" | \"lightweight\"",
-        " *      \"standard\" renders full details; \"lightweight\" offers optimized performance for large networks.",
+        ' *    - rendererType: "standard" | "lightweight"',
+        ' *      "standard" renders full details; "lightweight" offers optimized performance for large networks.',
         " * ",
         " * 2. CUSTOM RENDERING HOOKS",
         " *    - renderNode(context): Custom draw logic for each node.",
@@ -195,7 +193,7 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         " *      Enables the generic rendering of boolean sensor values on nodes.",
         " *    - gradient()",
         " *      Enables node background gradient/coloration based on local fields.",
-        " *      (e.g. used in \"Collect data\" or \"Gradient\" to display temperature/colors)",
+        ' *      (e.g. used in "Collect data" or "Gradient" to display temperature/colors)',
         " *    - exportEffect()",
         " *      Enables visualization of the export value.",
         " *    - velocityArrow(options)",
@@ -354,7 +352,7 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         "  nodeSize: 12,",
         "  fontSize: 12,",
         "  showId: false,",
-        "  rendererType: \"lightweight\", // supports both standard (SVG) and lightweight (Canvas)",
+        '  rendererType: "lightweight", // supports both standard (SVG) and lightweight (Canvas)',
         "  ",
         "  renderNode(context) {",
         "    // Retrieve local temperature sensor value (or fall back to average default)",
@@ -376,7 +374,7 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         "      overlays: [",
         "        // 1. Draw a customized ambient heat halo/ring around the node",
         "        {",
-        "          kind: \"ring\",",
+        '          kind: "ring",',
         "          radius: dynamicNodeSize + 5.5,",
         "          stroke: color,",
         "          strokeWidth: 1.5,",
@@ -385,12 +383,12 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         "        },",
         "        // 2. Render the precise temperature value on top of the node",
         "        {",
-        "          kind: \"text\",",
+        '          kind: "text",',
         "          text: `${temp.toFixed(1)}°C`,",
         "          y: -(dynamicNodeSize + 11.0),",
-        "          fill: \"#ffffff\",",
+        '          fill: "#ffffff",',
         "          fontSize: 10.5,",
-        "          anchor: \"middle\",",
+        '          anchor: "middle",',
         "        }",
         "      ]",
         "    };",
@@ -403,7 +401,7 @@ function resolveExampleRenderer(groupName: string, example: ExampleDefinition, s
         "    );",
         "  }",
         "};",
-        ""
+        "",
       ].join("\n");
     case "Pattern SCR building areas":
       return createMatrixRenderer([], {

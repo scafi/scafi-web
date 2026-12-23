@@ -23,9 +23,7 @@ export function resolveEmbedProgram(params: URLSearchParams, examples: ExampleGr
   // A. Check for predefined example
   const exampleName = params.get("example");
   if (exampleName) {
-    const found = examples
-      .flatMap((g) => g.examples)
-      .find((e) => e.name.toLowerCase() === exampleName.toLowerCase());
+    const found = examples.flatMap((g) => g.examples).find((e) => e.name.toLowerCase() === exampleName.toLowerCase());
     if (found) {
       initialCode = found.body;
       initialConfig = buildExampleConfiguration(found);
@@ -80,7 +78,7 @@ export function resolveEmbedProgram(params: URLSearchParams, examples: ExampleGr
           ...initialConfig.network,
           rows: rowsParam ? Number(rowsParam) : initialConfig.network.rows,
           cols: colsParam ? Number(colsParam) : initialConfig.network.cols,
-        }
+        },
       };
     }
   }
@@ -94,13 +92,20 @@ export function resolveEmbedProgram(params: URLSearchParams, examples: ExampleGr
           ...initialConfig.network,
           rows: Number(match[1]),
           cols: Number(match[2]),
-        }
+        },
       };
     }
   }
 
-  const worldDocument = exampleWorld?.configuration === initialConfig ? exampleWorld.text : serializeWorldDocument(initialConfig);
-  return { code: initialCode, mode: initialMode, configuration: initialConfig, worldDocument, renderer: customRendererDoc };
+  const worldDocument =
+    exampleWorld?.configuration === initialConfig ? exampleWorld.text : serializeWorldDocument(initialConfig);
+  return {
+    code: initialCode,
+    mode: initialMode,
+    configuration: initialConfig,
+    worldDocument,
+    renderer: customRendererDoc,
+  };
 }
 
 function buildExampleConfiguration(example: ExampleDefinition): SupportConfiguration {

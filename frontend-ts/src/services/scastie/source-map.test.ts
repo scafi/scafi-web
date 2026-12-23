@@ -45,7 +45,8 @@ describe("buildWrappedSource", () => {
   });
 
   it("maps full-Scala sources without the generated class prelude", () => {
-    const code = "class MyProgram extends AggregateProgram {\n  override def main(): Any = mid()\n}\nval program = new MyProgram";
+    const code =
+      "class MyProgram extends AggregateProgram {\n  override def main(): Any = mid()\n}\nval program = new MyProgram";
     const source = buildWrappedSource(code, "full-scala", WORLD);
 
     const wrapped = source.toWrapped("code", { line: 2, ch: 2 })!;

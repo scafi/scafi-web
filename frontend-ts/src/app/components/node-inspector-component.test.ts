@@ -87,9 +87,7 @@ describe("NodeInspectorComponent", () => {
       const callbacks = { onMoveSelection: vi.fn() };
       component.setCallbacks(callbacks);
 
-      const nodes: GraphNode[] = [
-        { id: "node-1", position: { x: 10, y: 20 }, labels: {} },
-      ];
+      const nodes: GraphNode[] = [{ id: "node-1", position: { x: 10, y: 20 }, labels: {} }];
       setupInspectorDOM(component.renderInspector(nodes, false));
       component.attachListeners();
 
@@ -140,9 +138,7 @@ describe("NodeInspectorComponent", () => {
       const callbacks = { onToggleSensor: vi.fn() };
       component.setCallbacks(callbacks);
 
-      const nodes: GraphNode[] = [
-        { id: "node-1", position: { x: 10, y: 20 }, labels: { status: false } },
-      ];
+      const nodes: GraphNode[] = [{ id: "node-1", position: { x: 10, y: 20 }, labels: { status: false } }];
       setupInspectorDOM(component.renderInspector(nodes, false));
       component.attachListeners();
 

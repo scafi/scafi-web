@@ -21,9 +21,7 @@ describe("SvgSimulationRenderer", () => {
           { id: "node-1", position: { x: 10, y: 10 }, labels: {} },
           { id: "node-2", position: { x: 50, y: 50 }, labels: {} },
         ],
-        edges: [
-          { from: "node-1", to: "node-2" },
-        ],
+        edges: [{ from: "node-1", to: "node-2" }],
       },
       execution: {
         status: "ready",
@@ -129,13 +127,11 @@ describe("SvgSimulationRenderer", () => {
     renderer.mount(parent);
     renderer.update(mockState, [], "pan", { x: 0, y: 0 }, mockVisualization);
 
-    parent.querySelector<SVGGElement>('[data-node-id="node-1"]')!
-      .dispatchEvent(new Event("click", { bubbles: true }));
+    parent.querySelector<SVGGElement>('[data-node-id="node-1"]')!.dispatchEvent(new Event("click", { bubbles: true }));
     expect(onNodeClick).not.toHaveBeenCalled();
 
     renderer.update(mockState, [], "selection", { x: 0, y: 0 }, mockVisualization);
-    parent.querySelector<HTMLElement>("[data-graph-stage]")!
-      .dispatchEvent(new Event("click", { bubbles: true }));
+    parent.querySelector<HTMLElement>("[data-graph-stage]")!.dispatchEvent(new Event("click", { bubbles: true }));
     expect(onNodeClick).not.toHaveBeenCalled();
 
     renderer.destroy();
@@ -216,9 +212,7 @@ describe("SvgSimulationRenderer", () => {
 
     const coloredState = {
       graph: {
-        nodes: [
-          { id: "node-1", position: { x: 10, y: 10 }, labels: { ledAll: "#00ff00" } },
-        ],
+        nodes: [{ id: "node-1", position: { x: 10, y: 10 }, labels: { ledAll: "#00ff00" } }],
         edges: [],
       },
       execution: {

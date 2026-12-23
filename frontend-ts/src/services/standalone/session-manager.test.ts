@@ -34,7 +34,10 @@ describe("StandaloneSessionManager", () => {
     await manager.setSensorValue("source", ["0"], true);
 
     expect(runtime.initializationsCount).toBe(3);
-    expect(runtime.positions).toEqual([["0", 5, 6], ["0", 5, 6]]);
+    expect(runtime.positions).toEqual([
+      ["0", 5, 6],
+      ["0", 5, 6],
+    ]);
     expect(runtime.sensorUpdates).toEqual([["source", ["0"], true]]);
   });
 

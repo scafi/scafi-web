@@ -27,11 +27,17 @@ describe("StandaloneRuntimeLoader", () => {
 
   it("disposes worker-backed runtimes without rejecting the dispose request", async () => {
     class FakeWorker {
-      private readonly listeners = new Map<string, Set<(event: MessageEvent<{ id: number; ok: boolean; value?: unknown }>) => void>>();
+      private readonly listeners = new Map<
+        string,
+        Set<(event: MessageEvent<{ id: number; ok: boolean; value?: unknown }>) => void>
+      >();
 
       constructor(_url: URL, _options: WorkerOptions) {}
 
-      addEventListener(type: string, listener: (event: MessageEvent<{ id: number; ok: boolean; value?: unknown }>) => void): void {
+      addEventListener(
+        type: string,
+        listener: (event: MessageEvent<{ id: number; ok: boolean; value?: unknown }>) => void,
+      ): void {
         const existing = this.listeners.get(type) ?? new Set();
         existing.add(listener);
         this.listeners.set(type, existing);
@@ -40,10 +46,16 @@ describe("StandaloneRuntimeLoader", () => {
       postMessage(message: { id: number; type: string }): void {
         queueMicrotask(() => {
           if (message.type === "getState") {
-            this.emit("message", { data: { id: message.id, ok: true, value: { nodes: [], edges: [] } } } as MessageEvent<{ id: number; ok: boolean; value?: unknown }>);
+            this.emit("message", {
+              data: { id: message.id, ok: true, value: { nodes: [], edges: [] } },
+            } as MessageEvent<{ id: number; ok: boolean; value?: unknown }>);
             return;
           }
-          this.emit("message", { data: { id: message.id, ok: true } } as MessageEvent<{ id: number; ok: boolean; value?: unknown }>);
+          this.emit("message", { data: { id: message.id, ok: true } } as MessageEvent<{
+            id: number;
+            ok: boolean;
+            value?: unknown;
+          }>);
         });
       }
 

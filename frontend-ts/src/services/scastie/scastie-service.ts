@@ -10,12 +10,7 @@ import type {
   SseProgressEvent,
 } from "../../domain/contracts";
 import { wrapStandaloneRuntimeCodeWithMap } from "./runtime-template";
-import {
-  buildWrappedSource,
-  type RuntimeWrapper,
-  type ScalaSourceMode,
-  type WrappedSource,
-} from "./source-map";
+import { buildWrappedSource, type RuntimeWrapper, type ScalaSourceMode, type WrappedSource } from "./source-map";
 
 export type { ScalaSourceMode };
 
@@ -42,10 +37,7 @@ export interface ScalaDependency<Target> {
   isAutoResolve: true;
 }
 
-export function buildScafiDependencies<Target>(
-  target: Target,
-  scafiVersion: string,
-): Array<ScalaDependency<Target>> {
+export function buildScafiDependencies<Target>(target: Target, scafiVersion: string): Array<ScalaDependency<Target>> {
   return SCAFI_ARTIFACTS.map((artifact) => ({
     groupId: "it.unibo.scafi",
     artifact,
@@ -100,13 +92,15 @@ function readActions(problem: ScastieProblem): CompileAction[] {
       if (!start || !end || typeof start.line !== "number" || typeof end.line !== "number") {
         return [];
       }
-      return [{
-        startLine: start.line + 1,
-        startColumn: start.character ?? 0,
-        endLine: end.line + 1,
-        endColumn: end.character ?? 0,
-        newText: change.newText ?? "",
-      }];
+      return [
+        {
+          startLine: start.line + 1,
+          startColumn: start.character ?? 0,
+          endLine: end.line + 1,
+          endColumn: end.character ?? 0,
+          newText: change.newText ?? "",
+        },
+      ];
     });
     if (!action.title || edits.length === 0) {
       return [];
@@ -200,8 +194,7 @@ export class ScastieService {
     this.wrapRuntime = options.wrapRuntime ?? wrapStandaloneRuntimeCodeWithMap;
     this.fetchImpl = resolveFetch(options.fetchImpl);
     this.eventSourceFactory =
-      options.eventSourceFactory ??
-      ((url) => new EventSource(url) as unknown as EventSourceLike);
+      options.eventSourceFactory ?? ((url) => new EventSource(url) as unknown as EventSourceLike);
   }
 
   getScalaVersion(): string {
@@ -273,7 +266,9 @@ export class ScastieService {
                   console.warn("[ScastieService] Failed to decompress cached item", decErr);
                 }
               } else {
-                console.warn("[ScastieService] Compression is not supported in this environment, cannot decompress cached item.");
+                console.warn(
+                  "[ScastieService] Compression is not supported in this environment, cannot decompress cached item.",
+                );
               }
             } else {
               result = parsed.result as CompileResult;
@@ -284,7 +279,9 @@ export class ScastieService {
               try {
                 const updatedPayload = { ...parsed, timestamp: Date.now() };
                 globalThis.localStorage.setItem(cacheKey, JSON.stringify(updatedPayload));
-              } catch { /* ignore */ }
+              } catch {
+                /* ignore */
+              }
             }
           }
 
@@ -311,7 +308,13 @@ export class ScastieService {
     const result = await this.waitForJs(snippetId);
 
     try {
-      if (typeof globalThis !== "undefined" && globalThis.localStorage && result && !result.runtimeError && result.errors.length === 0) {
+      if (
+        typeof globalThis !== "undefined" &&
+        globalThis.localStorage &&
+        result &&
+        !result.runtimeError &&
+        result.errors.length === 0
+      ) {
         await saveToLocalStorageWithEviction(cacheKey, result);
         console.log(`[ScastieService] Cached successful compilation for ${hash}`);
       }
@@ -372,8 +375,7 @@ export class ScastieService {
         eventSource.close();
       };
 
-      const failureMessage = (fallback: string): string =>
-        errors.at(-1) ?? runtimeError ?? warnings.at(-1) ?? fallback;
+      const failureMessage = (fallback: string): string => errors.at(-1) ?? runtimeError ?? warnings.at(-1) ?? fallback;
 
       eventSource.onmessage = (event) => {
         const data = JSON.parse(event.data) as SseProgressEvent;
@@ -441,7 +443,7 @@ async function saveToLocalStorageWithEviction(key: string, result: CompileResult
   const cacheWrapper = {
     result: finalResult,
     compressed,
-    timestamp: Date.now()
+    timestamp: Date.now(),
   };
   const serialized = JSON.stringify(cacheWrapper);
 
@@ -449,17 +451,15 @@ async function saveToLocalStorageWithEviction(key: string, result: CompileResult
     storage.setItem(key, serialized);
     return;
   } catch (e: any) {
-    const isQuotaError = e.name === "QuotaExceededError" || 
-                         e.name === "NS_ERROR_DOM_QUOTA_REACHED" || 
-                         e.code === 22 || 
-                         e.code === 1014;
+    const isQuotaError =
+      e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014;
     if (!isQuotaError) {
       throw e;
     }
   }
 
   console.warn("[ScastieService] LocalStorage quota exceeded. Evicting old compiled scripts...");
-  
+
   const scafiKeys: { key: string; timestamp: number }[] = [];
   for (let i = 0; i < storage.length; i++) {
     const k = storage.key(i);
@@ -491,10 +491,8 @@ async function saveToLocalStorageWithEviction(key: string, result: CompileResult
       console.log("[ScastieService] Successfully cached compilation after eviction");
       return;
     } catch (e: any) {
-      const isQuotaError = e.name === "QuotaExceededError" || 
-                           e.name === "NS_ERROR_DOM_QUOTA_REACHED" || 
-                           e.code === 22 || 
-                           e.code === 1014;
+      const isQuotaError =
+        e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014;
       if (!isQuotaError) {
         throw e;
       }
@@ -504,11 +502,12 @@ async function saveToLocalStorageWithEviction(key: string, result: CompileResult
   throw new Error("Failed to write to localStorage cache even after evicting all other ScaFi cache items.");
 }
 
-const isCompressionSupported = typeof globalThis !== "undefined" && 
-                               "CompressionStream" in globalThis && 
-                               "DecompressionStream" in globalThis &&
-                               typeof Blob !== "undefined" &&
-                               typeof Response !== "undefined";
+const isCompressionSupported =
+  typeof globalThis !== "undefined" &&
+  "CompressionStream" in globalThis &&
+  "DecompressionStream" in globalThis &&
+  typeof Blob !== "undefined" &&
+  typeof Response !== "undefined";
 
 async function blobToBase64(blob: Blob): Promise<string> {
   if (typeof FileReader !== "undefined") {
@@ -533,9 +532,7 @@ async function base64ToBlob(base64: string): Promise<Blob> {
     const response = await fetch(`data:application/octet-stream;base64,${base64}`);
     return await response.blob();
   } catch {
-    const binaryString = typeof atob !== "undefined" 
-      ? atob(base64) 
-      : Buffer.from(base64, "base64").toString("binary");
+    const binaryString = typeof atob !== "undefined" ? atob(base64) : Buffer.from(base64, "base64").toString("binary");
     const len = binaryString.length;
     const bytes = new Uint8Array(len);
     for (let i = 0; i < len; i++) {

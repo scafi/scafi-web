@@ -12,13 +12,7 @@ import {
   type VisualizationState,
 } from "./renderer-document";
 
-import type {
-  EditorDocument,
-  ExampleDefinition,
-  ExampleGroup,
-  SupportConfiguration,
-  Vec2,
-} from "../domain/contracts";
+import type { EditorDocument, ExampleDefinition, ExampleGroup, SupportConfiguration, Vec2 } from "../domain/contracts";
 import type { AppState } from "../state/app-store";
 import { resolveEmbedProgram } from "./embed-program";
 import { ScafiWebApp } from "./scafi-web-app";
@@ -38,13 +32,13 @@ export class ScafiWebEmbedShell {
   private graphPan: Vec2 = { x: 0, y: 0 };
   private graphInteractionMode: "pan" | "selection" = "pan";
   private lastRenderedExecutionStatus: AppState["execution"]["status"] = "idle";
-  
+
   private rendererDocumentError?: string;
   private rendererEvaluatorSource?: string;
   private rendererEvaluator?: RendererDocumentEvaluator | null;
   private nodeRenderer?: NodeRendererEvaluator;
   private edgeRenderer?: EdgeRendererEvaluator;
-  
+
   private pendingLiveState?: AppState;
   private livePatchScheduled = false;
 
@@ -137,12 +131,15 @@ export class ScafiWebEmbedShell {
     this.codeEditor.initialize(initialConfig);
 
     // Swap buffers to our loaded script
-    this.codeEditor.loadExample({
-      name: exampleName ?? "Custom Embed",
-      body: initialCode,
-      world: initialWorld,
-      renderer: customRendererDoc
-    }, initialConfig);
+    this.codeEditor.loadExample(
+      {
+        name: exampleName ?? "Custom Embed",
+        body: initialCode,
+        world: initialWorld,
+        renderer: customRendererDoc,
+      },
+      initialConfig,
+    );
 
     this.selectedRendererType = "standard";
 
@@ -159,7 +156,7 @@ export class ScafiWebEmbedShell {
 
     // 6. Perform render & launch initial script compilation
     this.render();
- 
+
     setTimeout(() => {
       void (async () => {
         try {
@@ -181,24 +178,27 @@ export class ScafiWebEmbedShell {
 
     let isVisible = false;
     let wasDaemonRunning = false;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        isVisible = entry.isIntersecting;
-        const state = this.app.store.getState();
-        const isCurrentlyRunning = state.execution.status === "daemon";
-        
-        if (isVisible) {
-          if (wasDaemonRunning && !isCurrentlyRunning) {
-            this.app.startDaemon(this.daemonInterval);
-          }
-        } else {
-          if (isCurrentlyRunning) {
-            wasDaemonRunning = true;
-            this.app.stopDaemon();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          isVisible = entry.isIntersecting;
+          const state = this.app.store.getState();
+          const isCurrentlyRunning = state.execution.status === "daemon";
+
+          if (isVisible) {
+            if (wasDaemonRunning && !isCurrentlyRunning) {
+              this.app.startDaemon(this.daemonInterval);
+            }
+          } else {
+            if (isCurrentlyRunning) {
+              wasDaemonRunning = true;
+              this.app.stopDaemon();
+            }
           }
         }
-      }
-    }, { threshold: 0.1 });
+      },
+      { threshold: 0.1 },
+    );
     observer.observe(this.root);
   }
 
@@ -253,7 +253,7 @@ export class ScafiWebEmbedShell {
         this.graphPan = { x: 0, y: 0 };
         this.renderer.setGraphPan(this.graphPan);
         this.patchLiveState(this.app.store.getState());
-      }
+      },
     });
   }
 
@@ -271,7 +271,9 @@ export class ScafiWebEmbedShell {
     const collapsedClass = this.isEditorCollapsed ? "editor-collapsed" : "";
     this.root.innerHTML = `
       <div class="embed-shell theme-${this.themeManager.getTheme()} layout-${this.layout} ${collapsedClass}">
-        ${this.showControls ? `
+        ${
+          this.showControls
+            ? `
           <header class="embed-toolbar">
             <div class="embed-logo-block">
               <span class="embed-brand">ScaFi</span>
@@ -292,27 +294,39 @@ export class ScafiWebEmbedShell {
               </div>
             </div>
           </header>
-        ` : ""}
+        `
+            : ""
+        }
 
         <div class="embed-content">
-          ${this.layout !== "sim-only" ? `
+          ${
+            this.layout !== "sim-only"
+              ? `
             <div class="embed-pane-editor">
               <div class="editor-surface">
                 <textarea id="code-editor" spellcheck="false">${escapeHtml(this.codeEditor.getActiveEditorText())}</textarea>
               </div>
             </div>
-          ` : ""}
+          `
+              : ""
+          }
           
-          ${this.layout !== "code-only" ? `
+          ${
+            this.layout !== "code-only"
+              ? `
             <div class="embed-pane-viz ${!isLoaded ? "viz-unloaded" : ""}">
               <div id="renderer-mount-point" class="graph-stage-wrapper"></div>
               
               <div class="embed-viz-controls">
-                ${this.layout !== "sim-only" ? `
+                ${
+                  this.layout !== "sim-only"
+                    ? `
                   <button id="toggle-editor" class="embed-icon-btn ${this.isEditorCollapsed ? "is-active" : ""}" title="${this.isEditorCollapsed ? "Show code" : "Hide code"}">
                     ${iconCode()}
                   </button>
-                ` : ""}
+                `
+                    : ""
+                }
                 <button id="toggle-interaction-mode" class="embed-icon-btn ${this.graphInteractionMode === "selection" ? "is-active" : ""}" title="${this.graphInteractionMode === "pan" ? "Selection mode (move nodes)" : "Pan mode (move the view)"}">
                   ${this.graphInteractionMode === "pan" ? iconMove() : iconMousePointer()}
                 </button>
@@ -325,20 +339,30 @@ export class ScafiWebEmbedShell {
                 <button id="reset-view" class="embed-icon-btn" title="Reset view">${iconRotateCcw()}</button>
               </div>
 
-              ${status === "compiling" ? `
+              ${
+                status === "compiling"
+                  ? `
                 <div class="embed-loading-overlay">
                   <div class="embed-spinner"></div>
                   <span>Compiling script...</span>
                 </div>
-              ` : ""}
+              `
+                  : ""
+              }
 
-              ${state.execution.error ? `
+              ${
+                state.execution.error
+                  ? `
                 <div class="embed-error-banner">
                   <span>${escapeHtml(state.execution.error)}</span>
                 </div>
-              ` : ""}
+              `
+                  : ""
+              }
             </div>
-          ` : ""}
+          `
+              : ""
+          }
         </div>
       </div>
     `;
@@ -382,7 +406,8 @@ export class ScafiWebEmbedShell {
       const loadScriptBtn = this.root.querySelector<HTMLButtonElement>("#load-script");
       if (loadScriptBtn) loadScriptBtn.disabled = state.execution.status === "compiling";
       const tickOnceBtn = this.root.querySelector<HTMLButtonElement>("#tick-once");
-      if (tickOnceBtn) tickOnceBtn.disabled = !(state.execution.status === "ready" || state.execution.status === "daemon");
+      if (tickOnceBtn)
+        tickOnceBtn.disabled = !(state.execution.status === "ready" || state.execution.status === "daemon");
       const startDaemonBtn = this.root.querySelector<HTMLButtonElement>("#start-daemon");
       if (startDaemonBtn) startDaemonBtn.disabled = state.execution.status !== "ready";
       const stopDaemonBtn = this.root.querySelector<HTMLButtonElement>("#stop-daemon");
@@ -487,8 +512,9 @@ export class ScafiWebEmbedShell {
       if (state.execution.status === "daemon") {
         this.app.stopDaemon();
       } else if (state.execution.status === "ready") {
-        const activeSpeedBtn = this.root.querySelector<HTMLButtonElement>(".embed-speed-pill.is-active") ||
-                               this.root.querySelector<HTMLButtonElement>(".speed-pill.is-active");
+        const activeSpeedBtn =
+          this.root.querySelector<HTMLButtonElement>(".embed-speed-pill.is-active") ||
+          this.root.querySelector<HTMLButtonElement>(".speed-pill.is-active");
         const speed = Number(activeSpeedBtn?.dataset.speed ?? 30);
         this.app.startDaemon(speed);
       }
@@ -551,11 +577,10 @@ export class ScafiWebEmbedShell {
     window.addEventListener("keydown", (event) => {
       if (this.selectedNodeId && this.isEditable && event.key === "1") {
         const activeEl = document.activeElement;
-        if (activeEl && (
-          activeEl.tagName === "TEXTAREA" || 
-          activeEl.tagName === "INPUT" || 
-          activeEl.classList.contains("cm-content")
-        )) {
+        if (
+          activeEl &&
+          (activeEl.tagName === "TEXTAREA" || activeEl.tagName === "INPUT" || activeEl.classList.contains("cm-content"))
+        ) {
           return;
         }
         this.app.toggleSensor("sensor", [this.selectedNodeId]);
@@ -591,7 +616,9 @@ export class ScafiWebEmbedShell {
   }
 
   private resolveVisualization(state: AppState): VisualizationState {
-    const availableSensors = Object.keys(state.configuration.deviceShape.sensors).filter((sensor) => sensor !== "matrix");
+    const availableSensors = Object.keys(state.configuration.deviceShape.sensors).filter(
+      (sensor) => sensor !== "matrix",
+    );
     const fallback = createDefaultVisualizationState();
     if (this.showIdOverride !== undefined) {
       fallback.showId = this.showIdOverride;
@@ -619,10 +646,7 @@ export class ScafiWebEmbedShell {
     try {
       this.rendererDocumentError = undefined;
       const output = evaluator(context);
-      const resolvedRendererType =
-        output?.rendererType === "lightweight"
-          ? "lightweight"
-          : "standard";
+      const resolvedRendererType = output?.rendererType === "lightweight" ? "lightweight" : "standard";
       if (this.selectedRendererType !== resolvedRendererType) {
         this.selectedRendererType = resolvedRendererType;
       }
@@ -647,17 +671,12 @@ export class ScafiWebEmbedShell {
 
 // Helpers
 
-
 function disabled(value: boolean): string {
   return value ? "disabled" : "";
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function iconPlay(): string {

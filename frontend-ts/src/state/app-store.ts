@@ -433,7 +433,11 @@ export class AppStore {
     void this.sessionManager.clear();
   }
 
-  private async attachStandaloneRuntime(runtime: StandaloneRuntimeApi, result: CompileResult, generation: number): Promise<void> {
+  private async attachStandaloneRuntime(
+    runtime: StandaloneRuntimeApi,
+    result: CompileResult,
+    generation: number,
+  ): Promise<void> {
     this.sessionManager.attach(runtime);
     await this.sessionManager.initialize();
     this.syncFromRuntimeState(await this.sessionManager.getState({ excludeEdges: !this.showLinks, compact: true }));
@@ -694,8 +698,6 @@ function backendFromGraph(graph: GraphSnapshot): BackendState {
   return { devices, neighbours: new Map<NodeId, Set<NodeId>>(), exports };
 }
 
-
-
 function stringifyError(error: unknown): string {
   if (error instanceof Error) {
     return error.message;
@@ -703,10 +705,7 @@ function stringifyError(error: unknown): string {
   return String(error);
 }
 
-function computeNeighbours(
-  positions: Map<NodeId, Vec2>,
-  range: number
-): Map<NodeId, Set<NodeId>> {
+function computeNeighbours(positions: Map<NodeId, Vec2>, range: number): Map<NodeId, Set<NodeId>> {
   const neighbours = new Map<NodeId, Set<NodeId>>();
   for (const id of positions.keys()) {
     neighbours.set(id, new Set<NodeId>());
@@ -845,7 +844,8 @@ function graphFromBackend(
         : { ...device.sensors },
     })),
     edges: showLinks
-      ? (existingEdges ?? Array.from(backend.neighbours.entries()).flatMap(([id, ids]) =>
+      ? (existingEdges ??
+        Array.from(backend.neighbours.entries()).flatMap(([id, ids]) =>
           Array.from(ids).map((otherId) => ({ from: id, to: otherId })),
         ))
       : [],

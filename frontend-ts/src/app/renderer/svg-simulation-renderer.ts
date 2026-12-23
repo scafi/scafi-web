@@ -19,10 +19,7 @@ import {
   type GraphViewportState,
   type GraphViewportSize,
 } from "../graph-viewport";
-import {
-  normalizeNodeRenderLabels,
-  normalizeNodeRenderOverlays,
-} from "../renderer-document";
+import { normalizeNodeRenderLabels, normalizeNodeRenderOverlays } from "../renderer-document";
 
 type DragState = {
   nodeIds: string[];
@@ -72,7 +69,7 @@ export class SvgSimulationRenderer implements SimulationRenderer {
   private parent?: HTMLElement;
   private container?: HTMLDivElement;
   private callbacks: SimulationRendererCallbacks = {};
-  
+
   private graphViewportSize: GraphViewportSize = { width: 860, height: 520 };
   private graphPan: Vec2 = { x: 0, y: 0 };
   private graphProjection?: GraphProjection;
@@ -210,25 +207,26 @@ export class SvgSimulationRenderer implements SimulationRenderer {
       nodeMap.set(node.id, node);
     }
 
-    const edgeMarkup = (this.visualization?.showLinks !== false)
-      ? graph.edges
-          .map((edge, index) => {
-            const from = nodeMap.get(edge.from);
-            const to = nodeMap.get(edge.to);
-            if (!from || !to) {
-              return "";
-            }
-            const fromPoint = projectPoint(from.position, projection);
-            const toPoint = projectPoint(to.position, projection);
-            const edgeState = this.resolveEdgeRenderState(edge, from, to);
-            return `<line class="${escapeHtml(edgeState.className)}" ${edgeState.hidden ? 'display="none" ' : ""}${
-              edgeState.stroke ? `stroke="${escapeHtml(edgeState.stroke)}" ` : ""
-            }${edgeState.strokeWidth !== undefined ? `stroke-width="${edgeState.strokeWidth}" ` : ""}${
-              edgeState.strokeOpacity !== undefined ? `stroke-opacity="${edgeState.strokeOpacity}" ` : ""
-            }data-edge-key="${escapeHtml(edge.from)}->${escapeHtml(edge.to)}" data-edge-index="${index}" x1="${fromPoint.x}" y1="${fromPoint.y}" x2="${toPoint.x}" y2="${toPoint.y}" />`;
-          })
-          .join("")
-      : "";
+    const edgeMarkup =
+      this.visualization?.showLinks !== false
+        ? graph.edges
+            .map((edge, index) => {
+              const from = nodeMap.get(edge.from);
+              const to = nodeMap.get(edge.to);
+              if (!from || !to) {
+                return "";
+              }
+              const fromPoint = projectPoint(from.position, projection);
+              const toPoint = projectPoint(to.position, projection);
+              const edgeState = this.resolveEdgeRenderState(edge, from, to);
+              return `<line class="${escapeHtml(edgeState.className)}" ${edgeState.hidden ? 'display="none" ' : ""}${
+                edgeState.stroke ? `stroke="${escapeHtml(edgeState.stroke)}" ` : ""
+              }${edgeState.strokeWidth !== undefined ? `stroke-width="${edgeState.strokeWidth}" ` : ""}${
+                edgeState.strokeOpacity !== undefined ? `stroke-opacity="${edgeState.strokeOpacity}" ` : ""
+              }data-edge-key="${escapeHtml(edge.from)}->${escapeHtml(edge.to)}" data-edge-index="${index}" x1="${fromPoint.x}" y1="${fromPoint.y}" x2="${toPoint.x}" y2="${toPoint.y}" />`;
+            })
+            .join("")
+        : "";
 
     const nodeMarkup = graph.nodes
       .map((node, index) => {
@@ -301,7 +299,9 @@ export class SvgSimulationRenderer implements SimulationRenderer {
 
         const nodes = this.activeState?.graph.nodes ?? [];
         const positions = Object.fromEntries(
-          nodes.filter((n) => this.selectedNodeIdSet.has(n.id) || n.id === nodeId).map((node) => [node.id, { ...node.position }]),
+          nodes
+            .filter((n) => this.selectedNodeIdSet.has(n.id) || n.id === nodeId)
+            .map((node) => [node.id, { ...node.position }]),
         );
 
         this.dragState = {
@@ -348,7 +348,8 @@ export class SvgSimulationRenderer implements SimulationRenderer {
       if (this.targetGraphViewport) {
         this.targetGraphViewport.pan = { ...this.graphPan };
       }
-      this.container?.querySelector<SVGGElement>(".graph-viewport")
+      this.container
+        ?.querySelector<SVGGElement>(".graph-viewport")
         ?.setAttribute("transform", `translate(${this.graphPan.x} ${this.graphPan.y})`);
       this.callbacks.onViewportPanned?.(this.graphPan);
       return;
@@ -567,12 +568,16 @@ export class SvgSimulationRenderer implements SimulationRenderer {
     const graphViewport = this.container?.querySelector<SVGGElement>(".graph-viewport");
     const edgeElements = Array.from(this.container?.querySelectorAll<SVGLineElement>(".graph-edge") ?? []);
     const nodeElements = Array.from(this.container?.querySelectorAll<SVGGElement>(".graph-node") ?? []);
-    if (!graphViewport || edgeElements.length !== (this.visualization?.showLinks !== false ? graph.edges.length : 0) || nodeElements.length !== graph.nodes.length) {
+    if (
+      !graphViewport ||
+      edgeElements.length !== (this.visualization?.showLinks !== false ? graph.edges.length : 0) ||
+      nodeElements.length !== graph.nodes.length
+    ) {
       return false;
     }
     const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
     graphViewport.setAttribute("transform", `translate(${viewport.pan.x} ${viewport.pan.y})`);
-    
+
     edgeElements.forEach((edgeElement) => {
       const indexStr = edgeElement.dataset.edgeIndex;
       if (!indexStr) return;
@@ -602,7 +607,10 @@ export class SvgSimulationRenderer implements SimulationRenderer {
     return true;
   }
 
-  private resolveGraphRenderProfile(status: string, nodesCount: number): "full" | "compact" | "compact-matrix" | "full-custom" {
+  private resolveGraphRenderProfile(
+    status: string,
+    nodesCount: number,
+  ): "full" | "compact" | "compact-matrix" | "full-custom" {
     if (this.nodeRenderer || this.edgeRenderer) {
       return "full-custom";
     }
@@ -642,7 +650,8 @@ export class SvgSimulationRenderer implements SimulationRenderer {
       });
       return {
         hidden: typeof output?.hidden === "boolean" ? output.hidden : defaults.hidden,
-        className: typeof output?.className === "string" && output.className.length > 0 ? output.className : defaults.className,
+        className:
+          typeof output?.className === "string" && output.className.length > 0 ? output.className : defaults.className,
         stroke: typeof output?.stroke === "string" ? output.stroke : defaults.stroke,
         strokeWidth: typeof output?.strokeWidth === "number" ? output.strokeWidth : defaults.strokeWidth,
         strokeOpacity: typeof output?.strokeOpacity === "number" ? output.strokeOpacity : defaults.strokeOpacity,
@@ -696,7 +705,8 @@ export class SvgSimulationRenderer implements SimulationRenderer {
         availableSensors,
         defaults,
       });
-      const renderGradient = typeof output?.renderGradient === "boolean" ? output.renderGradient : defaults.renderGradient;
+      const renderGradient =
+        typeof output?.renderGradient === "boolean" ? output.renderGradient : defaults.renderGradient;
       const renderExportEffect =
         typeof output?.renderExportEffect === "boolean" ? output.renderExportEffect : defaults.renderExportEffect;
       const resolvedVisual = computeNodeVisual(
@@ -730,10 +740,7 @@ export class SvgSimulationRenderer implements SimulationRenderer {
     }
   }
 
-  private renderGraphNodeContent(
-    node: GraphNode,
-    nodeRenderState: ResolvedNodeRenderState,
-  ): string {
+  private renderGraphNodeContent(node: GraphNode, nodeRenderState: ResolvedNodeRenderState): string {
     const selectedNode = this.selectedNodeIdSet.has(node.id);
     const effectiveVisualization: VisualizationState = {
       ...this.visualization!,
@@ -840,7 +847,7 @@ function renderBooleanBadges(
   const offsetX = -(visualization.nodeSize * (totalNodes > 64 && !selectedNode ? 1.45 : 2.2));
   return booleans
     .map(([label, value], index) => {
-      const offsetY = index * (visualization.nodeSize * 1.55) - ((booleans.length - 1) * visualization.nodeSize * 0.78);
+      const offsetY = index * (visualization.nodeSize * 1.55) - (booleans.length - 1) * visualization.nodeSize * 0.78;
       const color = value ? booleanColor(index) : "#ffffff";
       const opacity = value ? 1 : 0.2;
       return `<g class="graph-boolean-badge" data-bool-label="${escapeHtml(label)}" transform="translate(${offsetX}, ${offsetY})"><circle r="${badgeRadius}" fill="${color}" fill-opacity="${opacity}" stroke="${color}" stroke-width="1" /></g>`;
@@ -932,7 +939,7 @@ function getExportRange(nodes: GraphNode[]): { min: number; max: number } | unde
 function gradientColor(value: number, min?: number, max?: number): string {
   if (!Number.isFinite(value)) return "#7db5ff";
   if (min === undefined || max === undefined) {
-    const hue = ((value % 1920) + 1920) % 1920 / 1920;
+    const hue = (((value % 1920) + 1920) % 1920) / 1920;
     return `hsl(${Math.round(hue * 360)} 70% 58%)`;
   }
   const range = max - min;
@@ -959,10 +966,10 @@ function booleanColor(index: number): string {
 function isMatrixValue(value: unknown): value is { dimension: number; pixels: Record<string, string> } {
   return Boolean(
     value &&
-      typeof value === "object" &&
-      "dimension" in value &&
-      "pixels" in value &&
-      typeof (value as any).dimension === "number",
+    typeof value === "object" &&
+    "dimension" in value &&
+    "pixels" in value &&
+    typeof (value as any).dimension === "number",
   );
 }
 
@@ -971,9 +978,5 @@ function shouldRenderBooleanBadges(totalNodes: number, selectedNode: boolean): b
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }

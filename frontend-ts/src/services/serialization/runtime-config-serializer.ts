@@ -9,10 +9,10 @@ import type {
 function isMatrixValue(value: unknown): value is MatrixValue {
   return Boolean(
     value &&
-      typeof value === "object" &&
-      "dimension" in value &&
-      "pixels" in value &&
-      typeof (value as MatrixValue).dimension === "number",
+    typeof value === "object" &&
+    "dimension" in value &&
+    "pixels" in value &&
+    typeof (value as MatrixValue).dimension === "number",
   );
 }
 

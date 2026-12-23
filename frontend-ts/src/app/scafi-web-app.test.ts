@@ -48,7 +48,7 @@ describe("ScafiWebApp", () => {
     };
     const editor = { code: "mid()", mode: "easy-scala" as const };
     const world = '{"network":{"kind":"grid"}}';
-    const renderer = 'return { nodeSize: 14 };';
+    const renderer = "return { nodeSize: 14 };";
 
     expect(app.loadPersistedConfiguration(configuration)).toEqual(configuration);
     expect(app.loadPersistedEditor(editor)).toEqual(editor);
@@ -68,5 +68,4 @@ describe("ScafiWebApp", () => {
     expect(store.loadScript).toHaveBeenCalledWith("mid()", "easy-scala", world);
     expect(received).toEqual(["configuration-loaded", "editor-loaded", "examples-loaded"]);
   });
-
 });

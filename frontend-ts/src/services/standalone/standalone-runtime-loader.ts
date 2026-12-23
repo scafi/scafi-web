@@ -73,16 +73,17 @@ type WorkerCommand =
 
 type WorkerRequest = WorkerCommand & { id: number };
 
-type WorkerResponse =
-  | { id: number; ok: true; value?: unknown }
-  | { id: number; ok: false; error: string };
+type WorkerResponse = { id: number; ok: true; value?: unknown } | { id: number; ok: false; error: string };
 
 class WorkerBackedStandaloneRuntime implements StandaloneRuntimeApi {
   private requestId = 0;
   private disposed = false;
   private disposing = false;
   private disposePromise?: Promise<void>;
-  private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (reason?: unknown) => void }>();
+  private readonly pending = new Map<
+    number,
+    { resolve: (value: unknown) => void; reject: (reason?: unknown) => void }
+  >();
 
   constructor(private readonly worker: Worker) {
     worker.addEventListener("message", (event: MessageEvent<WorkerResponse>) => {

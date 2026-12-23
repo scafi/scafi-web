@@ -61,7 +61,7 @@ class FakeRuntime implements StandaloneRuntimeApi {
 
   public setInitialState(
     positions: Record<string, { x: number; y: number }>,
-    labels: Record<string, Record<string, unknown>>
+    labels: Record<string, Record<string, unknown>>,
   ): void {
     this.initialPositions = { ...positions };
     this.initialLabels = JSON.parse(JSON.stringify(labels));
@@ -146,7 +146,7 @@ class WorldDrivenRuntime extends FakeRuntime {
       {
         "101": { source: true, obstacle: false },
         "102": { source: false, obstacle: false },
-      }
+      },
     );
   }
 
@@ -303,8 +303,13 @@ describe("AppStore", () => {
       baseConfiguration,
     );
 
-    await expect(store.loadScript("program", "full-scala", "world.grid(rows = 1, cols = 2, stepX = 25, stepY = 25, tolerance = 0)"))
-      .resolves.toBeUndefined();
+    await expect(
+      store.loadScript(
+        "program",
+        "full-scala",
+        "world.grid(rows = 1, cols = 2, stepX = 25, stepY = 25, tolerance = 0)",
+      ),
+    ).resolves.toBeUndefined();
 
     expect(store.getState().execution.status).toBe("ready");
     expect(store.getState().graph.nodes.map((node) => node.id)).toEqual(["101", "102"]);
@@ -393,7 +398,7 @@ describe("AppStore", () => {
         {
           scastie: {
             buildPayload: payloadResult,
-          buildSource: sourceResult,
+            buildSource: sourceResult,
             compile: async () => compileResult(runtime),
           },
           runtimeLoader: {
@@ -504,7 +509,9 @@ describe("AppStore", () => {
       baseConfiguration,
     );
 
-    expect(store.previewCompiledSource("program", "full-scala", "world.dsl")).toBe("compiled(full-scala)::world.dsl::program");
+    expect(store.previewCompiledSource("program", "full-scala", "world.dsl")).toBe(
+      "compiled(full-scala)::world.dsl::program",
+    );
   });
 
   it("emits graph state immediately when changing a sensor in standalone mode", () => {
