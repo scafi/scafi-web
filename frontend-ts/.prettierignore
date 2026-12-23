@@ -1,0 +1,6 @@
+dist/
+coverage/
+public/
+package-lock.json
+*.md
+*.html
