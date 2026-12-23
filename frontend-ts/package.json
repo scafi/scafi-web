@@ -7,11 +7,19 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "precompile": "vite-node scripts/precompile.ts"
+    "precompile": "vite-node scripts/precompile.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^20.9.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"
   },

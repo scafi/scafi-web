@@ -39,10 +39,7 @@ export function resolveGraphViewport(
   options: ResolveGraphViewportOptions = {},
 ): GraphViewportState {
   const minViewportEdge = Math.min(viewport.width, viewport.height);
-  const projectionPadding = Math.max(
-    desiredPadding,
-    minViewportEdge * (options.projectionPaddingRatio ?? 0.1),
-  );
+  const projectionPadding = Math.max(desiredPadding, minViewportEdge * (options.projectionPaddingRatio ?? 0.1));
   const projection = computeProjection(nodes, viewport.width, viewport.height, projectionPadding);
   if (!options.clampPan || nodes.length === 0) {
     return { projection, pan, padding: projectionPadding };

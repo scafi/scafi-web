@@ -25,7 +25,14 @@ describe("renderer-document", () => {
     `);
 
     const output = evaluator({
-      graph: { nodes: [{ id: "1", position: { x: 0, y: 0 }, labels: {} }, { id: "2", position: { x: 1, y: 0 }, labels: {} }, { id: "3", position: { x: 2, y: 0 }, labels: {} }], edges: [] },
+      graph: {
+        nodes: [
+          { id: "1", position: { x: 0, y: 0 }, labels: {} },
+          { id: "2", position: { x: 1, y: 0 }, labels: {} },
+          { id: "3", position: { x: 2, y: 0 }, labels: {} },
+        ],
+        edges: [],
+      },
       execution: { status: "ready", generation: 0, warnings: [], problems: [] },
       selectedNodeIds: [],
       availableSensors: ["source", "obstacle"],
@@ -314,10 +321,18 @@ describe("renderer-document", () => {
       incidentEdges: [],
       availableSensors: [],
       defaults: {
-        fill: "#7db5ff", fillOpacity: 1, stroke: "#000", strokeWidth: 3,
-        nodeSize: 10, fontSize: 12, labels: [],
-        renderMatrix: true, renderBooleans: false,
-        renderGradient: false, renderExportEffect: false, overlays: [],
+        fill: "#7db5ff",
+        fillOpacity: 1,
+        stroke: "#000",
+        strokeWidth: 3,
+        nodeSize: 10,
+        fontSize: 12,
+        labels: [],
+        renderMatrix: true,
+        renderBooleans: false,
+        renderGradient: false,
+        renderExportEffect: false,
+        overlays: [],
       },
     });
 
@@ -333,10 +348,18 @@ describe("renderer-document", () => {
       incidentEdges: [],
       availableSensors: [],
       defaults: {
-        fill: "#7db5ff", fillOpacity: 1, stroke: "#000", strokeWidth: 3,
-        nodeSize: 10, fontSize: 12, labels: [],
-        renderMatrix: true, renderBooleans: false,
-        renderGradient: false, renderExportEffect: false, overlays: [],
+        fill: "#7db5ff",
+        fillOpacity: 1,
+        stroke: "#000",
+        strokeWidth: 3,
+        nodeSize: 10,
+        fontSize: 12,
+        labels: [],
+        renderMatrix: true,
+        renderBooleans: false,
+        renderGradient: false,
+        renderExportEffect: false,
+        overlays: [],
       },
     });
 
@@ -352,10 +375,18 @@ describe("renderer-document", () => {
       incidentEdges: [],
       availableSensors: [],
       defaults: {
-        fill: "#7db5ff", fillOpacity: 1, stroke: "#000", strokeWidth: 3,
-        nodeSize: 10, fontSize: 12, labels: [],
-        renderMatrix: true, renderBooleans: false,
-        renderGradient: false, renderExportEffect: false, overlays: [],
+        fill: "#7db5ff",
+        fillOpacity: 1,
+        stroke: "#000",
+        strokeWidth: 3,
+        nodeSize: 10,
+        fontSize: 12,
+        labels: [],
+        renderMatrix: true,
+        renderBooleans: false,
+        renderGradient: false,
+        renderExportEffect: false,
+        overlays: [],
       },
     });
 

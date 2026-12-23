@@ -1,5 +1,4 @@
-import type { GraphNode, Vec2 } from "../../domain/contracts";
-import type { AppState } from "../../state/app-store";
+import type { GraphNode } from "../../domain/contracts";
 import type { ScafiWebApp } from "../scafi-web-app";
 
 export interface NodeInspectorCallbacks {
@@ -140,7 +139,9 @@ export class NodeInspectorComponent {
       button.addEventListener("click", () => {
         const sensorName = button.dataset.applySensor;
         if (!sensorName) return;
-        const input = this.root.querySelector<HTMLInputElement>(`[data-runtime-sensor-input="${cssEscape(sensorName)}"]`);
+        const input = this.root.querySelector<HTMLInputElement>(
+          `[data-runtime-sensor-input="${cssEscape(sensorName)}"]`,
+        );
         if (!input) return;
         this.callbacks.onChangeSensor?.(sensorName, parseRuntimeValue(input.value));
       });
@@ -159,11 +160,7 @@ export class NodeInspectorComponent {
 
 // Internal pure utilities
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function cssEscape(value: string): string {
@@ -190,7 +187,7 @@ export function formatInspectorJson(value: unknown): string {
   if (value === null || value === undefined) return "None";
   try {
     return JSON.stringify(value, null, 2);
-  } catch (error) {
+  } catch {
     return String(value);
   }
 }

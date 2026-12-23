@@ -22,7 +22,6 @@ export class ScafiWebApp {
     readonly metals?: MetalsService,
   ) {}
 
-
   subscribe(listener: (event: AppEvent) => void): () => void {
     const unsubscribeEvents = this.bus.subscribe(listener);
     const unsubscribeState = this.store.subscribe((state) => {
@@ -143,7 +142,7 @@ export class ScafiWebApp {
   }
 
   private async refreshExamples(): Promise<void> {
-    let builtIn: ExampleGroup[] = [];
+    let builtIn: ExampleGroup[];
     try {
       builtIn = await this.exampleService.loadRemote();
     } catch {
@@ -169,7 +168,6 @@ export class ScafiWebApp {
     }
     this.bus.publish({ type: "examples-loaded", examples: merged });
   }
-
 
   async loadScript(document: EditorDocument, worldDocument?: string): Promise<void> {
     this.saveEditor(document);

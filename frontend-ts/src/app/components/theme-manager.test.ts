@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ThemeManager } from "./theme-manager";
-import type { ScafiWebApp } from "../scafi-web-app";
 
 describe("ThemeManager", () => {
   let root: HTMLElement;

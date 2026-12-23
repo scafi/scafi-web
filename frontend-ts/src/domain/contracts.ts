@@ -230,7 +230,6 @@ export interface UserSession {
   renderer?: string;
 }
 
-
 export interface ExampleGroup {
   groupName: string;
   examples: ExampleDefinition[];

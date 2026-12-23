@@ -1,0 +1,7 @@
+dist/
+coverage/
+public/
+package-lock.json
+*.md
+*.html
+eslint-suppressions.json

@@ -13,12 +13,12 @@ describe("ConfigRepository", () => {
     });
     repository.saveEditorDocument({ code: "mid()", mode: "easy-scala" });
     repository.saveWorldDocument('{"network":{"kind":"grid"}}');
-    repository.saveRendererDocument('return { nodeSize: 14 };');
+    repository.saveRendererDocument("return { nodeSize: 14 };");
 
     expect(repository.loadConfiguration()?.network.kind).toBe("grid");
     expect(repository.loadEditorDocument()).toEqual({ code: "mid()", mode: "easy-scala" });
     expect(repository.loadWorldDocument()).toBe('{"network":{"kind":"grid"}}');
-    expect(repository.loadRendererDocument()).toBe('return { nodeSize: 14 };');
+    expect(repository.loadRendererDocument()).toBe("return { nodeSize: 14 };");
 
     const sessions = [{ name: "Test Session", body: "code", mode: "easy-scala" as const }];
     repository.saveUserSessions(sessions);

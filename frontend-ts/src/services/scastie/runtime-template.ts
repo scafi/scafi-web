@@ -39,11 +39,7 @@ export function wrapStandaloneRuntimeCodeWithMap(core: string, worldDocument?: s
 
   const worldLines = indentLines(buildWorldDocumentExpression(worldDocument ?? ""), WORLD_DOCUMENT_INDENT);
   const worldIndex = findPlaceholderLine(templateLines, WORLD_DOCUMENT_PLACEHOLDER);
-  const withWorld = [
-    ...templateLines.slice(0, worldIndex),
-    ...worldLines,
-    ...templateLines.slice(worldIndex + 1),
-  ];
+  const withWorld = [...templateLines.slice(0, worldIndex), ...worldLines, ...templateLines.slice(worldIndex + 1)];
 
   const userLines = core.split("\n");
   const userIndex = findPlaceholderLine(withWorld, USER_CODE_PLACEHOLDER);

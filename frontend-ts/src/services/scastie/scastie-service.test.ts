@@ -47,7 +47,15 @@ describe("ScastieService", () => {
       warnings: ["warn"],
       errors: [],
       problems: [
-        { severity: "warning", message: "warn", line: undefined, endLine: undefined, startColumn: undefined, endColumn: undefined, actions: [] },
+        {
+          severity: "warning",
+          message: "warn",
+          line: undefined,
+          endLine: undefined,
+          startColumn: undefined,
+          endColumn: undefined,
+          actions: [],
+        },
       ],
       runtimeError: undefined,
     });
@@ -57,10 +65,14 @@ describe("ScastieService", () => {
     const store: Record<string, string> = {};
     const mockLocalStorage = {
       getItem: (key: string) => store[key] || null,
-      setItem: (key: string, value: string) => { store[key] = value; },
-      clear: () => { for (const k in store) delete store[k]; },
+      setItem: (key: string, value: string) => {
+        store[key] = value;
+      },
+      clear: () => {
+        for (const k in store) delete store[k];
+      },
     };
-    
+
     const originalLocalStorage = (globalThis as any).localStorage;
     Object.defineProperty(globalThis, "localStorage", {
       value: mockLocalStorage,
@@ -145,14 +157,20 @@ describe("ScastieService", () => {
         eventSourceFactory: () => fakeEventSource,
       });
 
-      mockLocalStorage.setItem("scafi_compiled_old", JSON.stringify({
-        result: { javascript: "console.log('old');", warnings: [], errors: [] },
-        timestamp: 1000,
-      }));
-      mockLocalStorage.setItem("scafi_compiled_newer", JSON.stringify({
-        result: { javascript: "console.log('newer');", warnings: [], errors: [] },
-        timestamp: 2000,
-      }));
+      mockLocalStorage.setItem(
+        "scafi_compiled_old",
+        JSON.stringify({
+          result: { javascript: "console.log('old');", warnings: [], errors: [] },
+          timestamp: 1000,
+        }),
+      );
+      mockLocalStorage.setItem(
+        "scafi_compiled_newer",
+        JSON.stringify({
+          result: { javascript: "console.log('newer');", warnings: [], errors: [] },
+          timestamp: 2000,
+        }),
+      );
 
       service.postRun = async () => {
         setTimeout(() => {
@@ -184,13 +202,14 @@ describe("ScastieService", () => {
 
   it("handles backward compatibility for uncompressed cached items", async () => {
     const mockLocalStorage = {
-      getItem: () => JSON.stringify({
-        result: { javascript: "console.log('old-uncompressed');", warnings: [], errors: [] },
-        timestamp: Date.now()
-      }),
+      getItem: () =>
+        JSON.stringify({
+          result: { javascript: "console.log('old-uncompressed');", warnings: [], errors: [] },
+          timestamp: Date.now(),
+        }),
       setItem: () => {},
     };
-    
+
     const originalLocalStorage = (globalThis as any).localStorage;
     Object.defineProperty(globalThis, "localStorage", {
       value: mockLocalStorage,
@@ -219,9 +238,11 @@ describe("ScastieService", () => {
     const store: Record<string, string> = {};
     const mockLocalStorage = {
       getItem: (key: string) => store[key] || null,
-      setItem: (key: string, value: string) => { store[key] = value; },
+      setItem: (key: string, value: string) => {
+        store[key] = value;
+      },
     };
-    
+
     const originalLocalStorage = (globalThis as any).localStorage;
     Object.defineProperty(globalThis, "localStorage", {
       value: mockLocalStorage,
@@ -251,17 +272,18 @@ describe("ScastieService", () => {
       const cacheKeys = Object.keys(store);
       expect(cacheKeys.length).toBe(1);
       const cachedVal = JSON.parse(store[cacheKeys[0]]);
-      
-      const isCompressionAvailable = typeof globalThis !== "undefined" && 
-                                     "CompressionStream" in globalThis && 
-                                     "DecompressionStream" in globalThis &&
-                                     typeof Blob !== "undefined" &&
-                                     typeof Response !== "undefined";
-                                     
+
+      const isCompressionAvailable =
+        typeof globalThis !== "undefined" &&
+        "CompressionStream" in globalThis &&
+        "DecompressionStream" in globalThis &&
+        typeof Blob !== "undefined" &&
+        typeof Response !== "undefined";
+
       if (isCompressionAvailable) {
         expect(cachedVal.compressed).toBe(true);
         expect(cachedVal.result.javascript).not.toBe("console.log('to-be-compressed');");
-        
+
         // Verify decompression path
         const retrieveResult = await service.compile("val x = 99", "full-scala");
         expect(retrieveResult.javascript).toBe("console.log('to-be-compressed');");
@@ -297,7 +319,9 @@ describe("ScastieService", () => {
     const result = await service.compile("mid()", "easy-scala", "world");
 
     expect(result.javascript).toBe("precompiled-js");
-    expect(requested).toEqual([`/web/precompiled/1.8.0/2.13.18/${compilationKey("mid()", "easy-scala", "world")}.json`]);
+    expect(requested).toEqual([
+      `/web/precompiled/1.8.0/2.13.18/${compilationKey("mid()", "easy-scala", "world")}.json`,
+    ]);
   });
 
   it("falls back to Scastie when no precompiled compilation exists", async () => {

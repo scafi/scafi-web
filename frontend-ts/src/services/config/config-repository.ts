@@ -28,7 +28,6 @@ export class ConfigRepository {
     return this.readJson<UserSession[]>(USER_SESSIONS_KEY) ?? [];
   }
 
-
   saveConfiguration(configuration: SupportConfiguration): void {
     this.store.set(CONFIGURATION_KEY, JSON.stringify(configuration));
   }

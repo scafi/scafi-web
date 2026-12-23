@@ -45,7 +45,9 @@ describe("ExampleService", () => {
 
     const groups = await service.loadExamples();
 
-    expect(groups[0]?.examples[0]?.world).toContain('.grid(rows = 10, cols = 10, stepX = 60, stepY = 60, tolerance = 10)');
+    expect(groups[0]?.examples[0]?.world).toContain(
+      ".grid(rows = 10, cols = 10, stepX = 60, stepY = 60, tolerance = 10)",
+    );
     expect(parseWorldDocument(groups[0]?.examples[0]?.world ?? "").deviceShape.sensors.matrix).toEqual({
       dimension: 2,
       pixels: {
@@ -60,7 +62,9 @@ describe("ExampleService", () => {
     const store = new MemoryKeyValueStore();
     store.set(
       "examples",
-      JSON.stringify([{ groupName: "Cached", examples: [{ name: "E", body: "x", devices: { sensors: {}, initialValues: {} } }] }]),
+      JSON.stringify([
+        { groupName: "Cached", examples: [{ name: "E", body: "x", devices: { sensors: {}, initialValues: {} } }] },
+      ]),
     );
     const service = new ExampleService(store, {
       fetchImpl: async () => {
@@ -104,7 +108,7 @@ describe("ExampleService", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]?.groupName).toBe("Basic");
     expect(groups[0]?.examples[0]?.name).toBe("Hello");
-    expect(groups[0]?.examples[0]?.world).toContain('.radius(70)');
+    expect(groups[0]?.examples[0]?.world).toContain(".radius(70)");
     expect(groups[0]?.examples[0]?.renderer).toContain("nodeSize");
   });
 
@@ -137,22 +141,34 @@ describe("ExampleService", () => {
                 ],
               },
               {
-                "groupName": "Matrix led",
-                "examples": [
+                groupName: "Matrix led",
+                examples: [
                   {
-                    "name": "Sensor based colors",
-                    "body": 'sense("source")',
-                    "devices": { sensors: { source: false, obstacle: false, target: false, matrix: { $type: "it.unibo.scafi.js.model.MatrixLed.MatrixMap", dimension: 2, pixels: [[[0, 0], "#fff"]] } }, initialValues: {} },
+                    name: "Sensor based colors",
+                    body: 'sense("source")',
+                    devices: {
+                      sensors: {
+                        source: false,
+                        obstacle: false,
+                        target: false,
+                        matrix: {
+                          $type: "it.unibo.scafi.js.model.MatrixLed.MatrixMap",
+                          dimension: 2,
+                          pixels: [[[0, 0], "#fff"]],
+                        },
+                      },
+                      initialValues: {},
+                    },
                   },
                 ],
               },
               {
-                "groupName": "Custom rendering",
-                "examples": [
+                groupName: "Custom rendering",
+                examples: [
                   {
-                    "name": "Custom temperature renderer",
-                    "body": '"custom temp"',
-                    "devices": { sensors: { temperature: 25.0 }, initialValues: {} },
+                    name: "Custom temperature renderer",
+                    body: '"custom temp"',
+                    devices: { sensors: { temperature: 25.0 }, initialValues: {} },
                   },
                 ],
               },
@@ -164,12 +180,24 @@ describe("ExampleService", () => {
     const examples = groups.flatMap((group) => group.examples);
 
     expect(examples.find((example) => example.name === "Hello scafi")?.renderer).not.toContain("fixedLabel");
-    expect(examples.find((example) => example.name === "Sense")?.renderer).toContain('RendererKit.node.sensorDot("sensor")');
-    expect(examples.find((example) => example.name === "Channel with obstacles")?.renderer).toContain("RendererKit.edge.highlightNeighborhood(0.9)");
-    expect(examples.find((example) => example.name === "Sensor based colors")?.renderer).toContain('RendererKit.node.sensorDot("obstacle")');
-    expect(examples.find((example) => example.name === "Sensor based colors")?.renderer).toContain("RendererKit.node.matrix()");
-    expect(examples.find((example) => example.name === "Custom temperature renderer")?.renderer).toContain("CUSTOM TEMPERATURE MONITORING RENDERER");
-    expect(examples.find((example) => example.name === "Custom temperature renderer")?.renderer).toContain("minTemp = 10.0;");
+    expect(examples.find((example) => example.name === "Sense")?.renderer).toContain(
+      'RendererKit.node.sensorDot("sensor")',
+    );
+    expect(examples.find((example) => example.name === "Channel with obstacles")?.renderer).toContain(
+      "RendererKit.edge.highlightNeighborhood(0.9)",
+    );
+    expect(examples.find((example) => example.name === "Sensor based colors")?.renderer).toContain(
+      'RendererKit.node.sensorDot("obstacle")',
+    );
+    expect(examples.find((example) => example.name === "Sensor based colors")?.renderer).toContain(
+      "RendererKit.node.matrix()",
+    );
+    expect(examples.find((example) => example.name === "Custom temperature renderer")?.renderer).toContain(
+      "CUSTOM TEMPERATURE MONITORING RENDERER",
+    );
+    expect(examples.find((example) => example.name === "Custom temperature renderer")?.renderer).toContain(
+      "minTemp = 10.0;",
+    );
   });
 
   it("compiles generated renderers that define both renderNode and renderEdge", async () => {

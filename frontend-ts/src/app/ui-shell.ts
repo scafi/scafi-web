@@ -1,18 +1,12 @@
-import { convertEasyScalaToFull } from "../services/scastie/easy-scala";
 import { parseWorldDocument, serializeWorldDocument, tryParseWorldDocument } from "../services/config/world-document";
 import {
   compileRendererDocument,
   createDefaultVisualizationState,
-  defaultRendererDocument,
   resolveVisualizationState,
   summarizeActiveRenderers,
   visualizationToRendererDefaults,
   type EdgeRendererEvaluator,
   type NodeRendererEvaluator,
-  type NodeRenderDefaults,
-  type NodeRenderOverlay,
-  type NodeRenderOutput,
-  type EdgeRenderDefaults,
   type RendererDocumentContext,
   type RendererDocumentEvaluator,
   type VisualizationState,
@@ -28,14 +22,18 @@ import type {
   Vec2,
 } from "../domain/contracts";
 import type { AppState } from "../state/app-store";
-import { defaultConfiguration, defaultEditorDocument } from "./defaults";
+import { defaultConfiguration } from "./defaults";
 import { ScafiWebApp } from "./scafi-web-app";
 
 // Components
 import { ThemeManager } from "./components/theme-manager";
 import { CodeEditorComponent, type PlaygroundDocument } from "./components/code-editor-component";
 import { SimulationControlsComponent } from "./components/simulation-controls-component";
-import { NodeInspectorComponent, summarizeInspectorValue, formatInspectorJson } from "./components/node-inspector-component";
+import {
+  NodeInspectorComponent,
+  summarizeInspectorValue,
+  formatInspectorJson,
+} from "./components/node-inspector-component";
 
 // Renderers
 import { SvgSimulationRenderer } from "./renderer/svg-simulation-renderer";
@@ -92,14 +90,14 @@ export class ScafiWebUiShell {
   private lastRenderedSelectedNodeIds: string[] = [];
   private lastRenderedSelectionPanelOpen = false;
   private lastRenderedDaemonRunning = false;
-  
+
   private activePlaygroundDocument: PlaygroundDocument = "code";
   private rendererDocumentError?: string;
   private rendererEvaluatorSource?: string;
   private rendererEvaluator?: RendererDocumentEvaluator | null;
   private nodeRenderer?: NodeRendererEvaluator;
   private edgeRenderer?: EdgeRendererEvaluator;
-  
+
   private pendingLiveState?: AppState;
   private livePatchScheduled = false;
   private performanceMetrics: PerformanceMetrics = {
@@ -147,7 +145,7 @@ export class ScafiWebUiShell {
     const worldB64 = params.get("world_b64");
     const rendererRaw = params.get("renderer");
     const rendererB64 = params.get("renderer_b64");
-    
+
     let sharedCode: string | null = null;
     if (codeRaw) {
       sharedCode = codeRaw;
@@ -168,11 +166,11 @@ export class ScafiWebUiShell {
     } else if (rendererB64) {
       sharedRenderer = decodeBase64(rendererB64);
     }
-    
+
     if (sharedCode) {
-      const mode = (modeParam === "full-scala" || modeParam === "advanced") ? "full-scala" : "easy-scala";
+      const mode = modeParam === "full-scala" || modeParam === "advanced" ? "full-scala" : "easy-scala";
       this.codeEditor.loadSharedCode(sharedCode, mode, sharedWorld ?? undefined, sharedRenderer ?? undefined);
-      
+
       if (sharedWorld) {
         const parsedConfig = tryParseWorldDocument(sharedWorld);
         if (parsedConfig) {
@@ -180,7 +178,7 @@ export class ScafiWebUiShell {
           this.configurationDraft = configurationToDraft(parsedConfig);
         }
       }
-      
+
       // Clear URL parameters so they don't persist on subsequent reloads
       const newUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, document.title, newUrl);
@@ -326,7 +324,7 @@ export class ScafiWebUiShell {
         this.graphPan = { x: 0, y: 0 };
         this.renderer.setGraphPan(this.graphPan);
         this.patchLiveState(this.app.store.getState());
-      }
+      },
     });
   }
 
@@ -517,7 +515,9 @@ export class ScafiWebUiShell {
                     <div class="graph-main">
                       <div id="renderer-mount-point" class="graph-stage-wrapper"></div>
                       <aside class="selection-slot ${selectionPanelVisible ? "is-open" : ""}" data-selection-panel>${this.renderSelectionPanel(state)}</aside>
-                      ${status === "compiling" ? `
+                      ${
+                        status === "compiling"
+                          ? `
                         <div class="compiling-overlay">
                           <div class="compiling-loader-container">
                             <div class="compiling-spinner"></div>
@@ -527,7 +527,9 @@ export class ScafiWebUiShell {
                             </div>
                           </div>
                         </div>
-                      ` : ""}
+                      `
+                          : ""
+                      }
                     </div>
                   </div>
                 </section>
@@ -575,7 +577,7 @@ export class ScafiWebUiShell {
         this.rendererDocumentError = undefined;
         this.invalidateRendererEvaluator();
         this.patchLiveState(this.app.store.getState());
-      }
+      },
     });
 
     this.nodeInspector.setCallbacks({
@@ -615,7 +617,7 @@ export class ScafiWebUiShell {
       onHidePanel: () => {
         this.selectionPanelOpen = false;
         this.patchLiveState(this.app.store.getState());
-      }
+      },
     });
   }
 
@@ -659,10 +661,7 @@ export class ScafiWebUiShell {
     const renderStartedAt = nowMs();
     this.visualization = this.resolveVisualization(state);
 
-    const currentRendererType =
-      this.renderer instanceof LightweightSimulationRenderer
-        ? "lightweight"
-        : "standard";
+    const currentRendererType = this.renderer instanceof LightweightSimulationRenderer ? "lightweight" : "standard";
     if (!this.renderer || this.selectedRendererType !== currentRendererType) {
       this.initRenderer();
     }
@@ -676,13 +675,16 @@ export class ScafiWebUiShell {
 
     const runtimeFeedback = this.root.querySelector<HTMLElement>(".viz-runtime-feedback");
     if (runtimeFeedback) {
-      runtimeFeedback.innerHTML = state.execution.error ? `<p class="inline-error">${escapeHtml(state.execution.error)}</p>` : "";
+      runtimeFeedback.innerHTML = state.execution.error
+        ? `<p class="inline-error">${escapeHtml(state.execution.error)}</p>`
+        : "";
     }
 
     const loadScriptBtn = this.root.querySelector<HTMLButtonElement>("#load-script");
     if (loadScriptBtn) loadScriptBtn.disabled = state.execution.status === "compiling";
     const tickOnceBtn = this.root.querySelector<HTMLButtonElement>("#tick-once");
-    if (tickOnceBtn) tickOnceBtn.disabled = !(state.execution.status === "ready" || state.execution.status === "daemon");
+    if (tickOnceBtn)
+      tickOnceBtn.disabled = !(state.execution.status === "ready" || state.execution.status === "daemon");
     const startDaemonBtn = this.root.querySelector<HTMLButtonElement>("#start-daemon");
     if (startDaemonBtn) startDaemonBtn.disabled = state.execution.status !== "ready";
     const stopDaemonBtn = this.root.querySelector<HTMLButtonElement>("#stop-daemon");
@@ -772,7 +774,7 @@ export class ScafiWebUiShell {
     this.recordUiUpdate(renderStartedAt);
   }
 
-  private attachSelectionExtraListeners(state: AppState): void {
+  private attachSelectionExtraListeners(_state: AppState): void {
     this.bindButton("inspector-start-daemon", () => {
       const activeSpeedBtn = this.root.querySelector<HTMLButtonElement>(".speed-pill.is-active");
       const speed = Number(activeSpeedBtn?.dataset.speed ?? 30);
@@ -814,7 +816,8 @@ export class ScafiWebUiShell {
     const finishedAt = nowMs();
     const duration = Math.max(finishedAt - startedAt, 0);
     const metrics = this.performanceMetrics;
-    metrics.averageRenderMs = metrics.averageRenderMs === 0 ? duration : metrics.averageRenderMs * 0.78 + duration * 0.22;
+    metrics.averageRenderMs =
+      metrics.averageRenderMs === 0 ? duration : metrics.averageRenderMs * 0.78 + duration * 0.22;
     metrics.framesInWindow += 1;
     const elapsed = finishedAt - metrics.windowStartedAt;
     if (elapsed >= 1000) {
@@ -892,7 +895,8 @@ export class ScafiWebUiShell {
           <optgroup label="${escapeHtml(group.groupName)}">
             ${group.examples
               .map(
-                (example) => `<option value="${escapeHtml(example.name)}" ${selected(this.selectedExample === example.name)}>${escapeHtml(example.name)}</option>`,
+                (example) =>
+                  `<option value="${escapeHtml(example.name)}" ${selected(this.selectedExample === example.name)}>${escapeHtml(example.name)}</option>`,
               )
               .join("")}
           </optgroup>
@@ -902,7 +906,6 @@ export class ScafiWebUiShell {
   }
 
   private renderVisualizationSettings(): string {
-    const visibleSensors = Array.from(this.visualization.visibleSensors);
     return `
       <div class="settings-tray">
         <div class="settings-group">
@@ -1055,14 +1058,14 @@ export class ScafiWebUiShell {
       const mode = this.codeEditor.getEditorDocument().mode;
       const world = this.codeEditor.getWorldDocument();
       const renderer = this.codeEditor.getRendererDocument();
-      
+
       const origin = window.location.origin + window.location.pathname;
       const params = new URLSearchParams();
       params.set("code_b64", encodeBase64(code));
       if (mode !== "easy-scala") {
         params.set("mode", mode);
       }
-      
+
       if (world && world.trim().length > 0) {
         params.set("world_b64", encodeBase64(world));
       }
@@ -1074,10 +1077,10 @@ export class ScafiWebUiShell {
       if (isScala3) {
         params.set("scala", "3");
       }
-      
+
       const shareUrl = `${origin}?${params.toString()}`;
       void navigator.clipboard.writeText(shareUrl);
-      
+
       const shareBtn = this.root.querySelector<HTMLButtonElement>("#session-share");
       if (shareBtn) {
         const originalHtml = shareBtn.innerHTML;
@@ -1365,7 +1368,6 @@ export class ScafiWebUiShell {
     return userSessions.some((session) => session.name === this.selectedExample);
   }
 
-
   private bindButton(id: string, action: () => void | Promise<void>): void {
     this.root.querySelector<HTMLButtonElement>(`#${id}`)?.addEventListener("click", () => {
       void action();
@@ -1416,10 +1418,7 @@ export class ScafiWebUiShell {
     try {
       this.rendererDocumentError = undefined;
       const output = evaluator(context);
-      const resolvedRendererType =
-        output?.rendererType === "lightweight"
-          ? "lightweight"
-          : "standard";
+      const resolvedRendererType = output?.rendererType === "lightweight" ? "lightweight" : "standard";
       if (this.selectedRendererType !== resolvedRendererType) {
         this.selectedRendererType = resolvedRendererType;
         localStorage.setItem("scafi-web-renderer-type", this.selectedRendererType);
@@ -1698,7 +1697,6 @@ function iconCopy(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 }
 
-
 function numberField(label: string, id: string, value: number): string {
   return `<label class="field"><span>${escapeHtml(label)}</span><input id="${id}" type="number" value="${value}" /></label>`;
 }
@@ -1720,11 +1718,7 @@ function disabled(value: boolean): string {
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function stringifyError(error: unknown): string {

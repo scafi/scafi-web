@@ -33,6 +33,11 @@ tab_width = 2
 indent_size = 2
 tab_width = 2
 
+# TypeScript, JavaScript and CSS files
+[*.{ts,js,css}]
+indent_size = 2
+tab_width = 2
+
 # Batch Files
 [*.{cmd,bat}]
 end_of_line = crlf

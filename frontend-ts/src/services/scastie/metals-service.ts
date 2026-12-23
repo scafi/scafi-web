@@ -1,4 +1,9 @@
-import { buildScalaJsTarget, buildScafiDependencies, type ScalaDependency, type ScalaJsTarget } from "./scastie-service";
+import {
+  buildScalaJsTarget,
+  buildScafiDependencies,
+  type ScalaDependency,
+  type ScalaJsTarget,
+} from "./scastie-service";
 
 /**
  * Client for Scastie's Metals presentation-compiler endpoints

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { CodeEditorComponent } from "./code-editor-component";
-import type { EditorDocument, ExampleDefinition, SupportConfiguration } from "../../domain/contracts";
+import type { ExampleDefinition, SupportConfiguration } from "../../domain/contracts";
 
 vi.mock("@codemirror/view", () => {
   class MockEditorView {
@@ -44,7 +44,6 @@ vi.mock("codemirror", () => {
     basicSetup: [],
   };
 });
-
 
 vi.mock("@codemirror/state", () => {
   return {
@@ -334,7 +333,9 @@ describe("CodeEditorComponent", () => {
     component.setActivePlaygroundDocument("world");
 
     const labels = staticSource(contextFor("world.", 6, { from: 6, to: 6, text: "" })).options.map((o: any) => o.label);
-    expect(labels).toEqual(expect.arrayContaining(["grid", "random", "radius", "matrix", "matrixPixels", "randomSensor", "seed"]));
+    expect(labels).toEqual(
+      expect.arrayContaining(["grid", "random", "radius", "matrix", "matrixPixels", "randomSensor", "seed"]),
+    );
     // These were offered by the old catalog but are not methods of the builder.
     for (const ghost of ["uniform", "exponential", "normal", "line", "ring", "clique", "obstacle"]) {
       expect(labels).not.toContain(ghost);
@@ -395,13 +396,15 @@ describe("CodeEditorComponent", () => {
     mockApp.buildCompileSource = stubCompileSource();
     const complete = vi.fn(async () => ({
       isIncomplete: false,
-      items: [{
-        label: "nbrRange",
-        detail: "(): Double",
-        tpe: "method",
-        instructions: { text: "nbrRange()", editRange: { startLine: 1, startChar: 0, endLine: 1, endChar: 4 } },
-        additionalInsertInstructions: [],
-      }],
+      items: [
+        {
+          label: "nbrRange",
+          detail: "(): Double",
+          tpe: "method",
+          instructions: { text: "nbrRange()", editRange: { startLine: 1, startChar: 0, endLine: 1, endChar: 4 } },
+          additionalInsertInstructions: [],
+        },
+      ],
     }));
     component.setMetalsService({ complete } as any);
     const { staticSource } = attach(component);
@@ -431,7 +434,9 @@ describe("CodeEditorComponent", () => {
     expect(staticSource(context).options.some((o: any) => o.label === "nbrRange")).toBe(true);
 
     mockApp.buildCompileSource = stubCompileSource();
-    const complete = vi.fn(async () => { throw new Error("offline"); });
+    const complete = vi.fn(async () => {
+      throw new Error("offline");
+    });
     component.setMetalsService({ complete } as any);
 
     expect(staticSource(context).options.some((o: any) => o.label === "nbrRange")).toBe(true);
@@ -496,7 +501,17 @@ describe("CodeEditorComponent", () => {
     const { lintSource } = attach(component);
 
     component.setCompileProblems(
-      [{ severity: "error", message: "type mismatch", line: 430, endLine: 430, startColumn: 20, endColumn: 22, actions: [] }],
+      [
+        {
+          severity: "error",
+          message: "type mismatch",
+          line: 430,
+          endLine: 430,
+          startColumn: 20,
+          endColumn: 22,
+          actions: [],
+        },
+      ],
       {
         code: "",
         toWrapped: () => undefined,

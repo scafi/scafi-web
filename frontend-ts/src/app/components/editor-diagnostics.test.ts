@@ -21,7 +21,15 @@ describe("toEditorDiagnostics", () => {
     const wrapped = source.toWrapped("code", { line: 5, ch: 16 })!;
 
     const { diagnostics, unmapped } = toEditorDiagnostics(
-      [problem({ message: "type mismatch", line: wrapped.line, endLine: wrapped.line, startColumn: wrapped.ch, endColumn: wrapped.ch + 2 })],
+      [
+        problem({
+          message: "type mismatch",
+          line: wrapped.line,
+          endLine: wrapped.line,
+          startColumn: wrapped.ch,
+          endColumn: wrapped.ch + 2,
+        }),
+      ],
       source,
       "code",
       doc,
@@ -71,15 +79,27 @@ describe("toEditorDiagnostics", () => {
     const wrapped = source.toWrapped("code", { line: 1, ch: 4 })!;
 
     const { diagnostics } = toEditorDiagnostics(
-      [problem({
-        line: wrapped.line,
-        startColumn: wrapped.ch,
-        endColumn: wrapped.ch + 1,
-        actions: [{
-          title: "Rename to y",
-          edits: [{ startLine: wrapped.line, startColumn: wrapped.ch, endLine: wrapped.line, endColumn: wrapped.ch + 1, newText: "y" }],
-        }],
-      })],
+      [
+        problem({
+          line: wrapped.line,
+          startColumn: wrapped.ch,
+          endColumn: wrapped.ch + 1,
+          actions: [
+            {
+              title: "Rename to y",
+              edits: [
+                {
+                  startLine: wrapped.line,
+                  startColumn: wrapped.ch,
+                  endLine: wrapped.line,
+                  endColumn: wrapped.ch + 1,
+                  newText: "y",
+                },
+              ],
+            },
+          ],
+        }),
+      ],
       source,
       "code",
       doc,

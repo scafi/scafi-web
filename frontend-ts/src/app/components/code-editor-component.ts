@@ -26,12 +26,7 @@ import {
 import { findStructuralProblems, toEditorDiagnostics, toOffset } from "./editor-diagnostics";
 import { defaultRendererDocument } from "../renderer-document";
 import { defaultEditorDocument } from "../defaults";
-import type {
-  CompileProblem,
-  EditorDocument,
-  ExampleDefinition,
-  SupportConfiguration,
-} from "../../domain/contracts";
+import type { CompileProblem, EditorDocument, ExampleDefinition, SupportConfiguration } from "../../domain/contracts";
 import type { ScafiWebApp } from "../scafi-web-app";
 import { serializeWorldDocument } from "../../services/config/world-document";
 
@@ -67,29 +62,35 @@ const editorBaseTheme = EditorView.theme({
   },
 });
 
-const darkThemeExtension = EditorView.theme({
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-    backgroundColor: "var(--accent-soft) !important",
+const darkThemeExtension = EditorView.theme(
+  {
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "var(--accent-soft) !important",
+    },
+    ".cm-activeLine": {
+      backgroundColor: "var(--surface-2)",
+    },
+    ".cm-gutters": {
+      color: "var(--text-muted)",
+    },
   },
-  ".cm-activeLine": {
-    backgroundColor: "var(--surface-2)",
-  },
-  ".cm-gutters": {
-    color: "var(--text-muted)",
-  },
-}, { dark: true });
+  { dark: true },
+);
 
-const lightThemeExtension = EditorView.theme({
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-    backgroundColor: "var(--accent-soft) !important",
+const lightThemeExtension = EditorView.theme(
+  {
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "var(--accent-soft) !important",
+    },
+    ".cm-activeLine": {
+      backgroundColor: "var(--surface-2)",
+    },
+    ".cm-gutters": {
+      color: "var(--text-muted)",
+    },
   },
-  ".cm-activeLine": {
-    backgroundColor: "var(--surface-2)",
-  },
-  ".cm-gutters": {
-    color: "var(--text-muted)",
-  },
-}, { dark: false });
+  { dark: false },
+);
 
 const cosmicHighlightStyle = HighlightStyle.define([
   { tag: t.keyword, color: "#bb9af7", fontWeight: "bold" },
@@ -129,12 +130,12 @@ export class CodeEditorComponent {
   private codeEditor?: EditorView;
   private mountedDocument?: PlaygroundDocument;
   private mountedEditorMode?: EditorDocument["mode"];
-  
+
   private easyScalaBuffer = defaultEditorDocument.code;
   private fullScalaBuffer = convertEasyScalaToFull(defaultEditorDocument.code);
   private activeEditorMode: EditorDocument["mode"] = defaultEditorDocument.mode;
   private activePlaygroundDocument: PlaygroundDocument = "code";
-  
+
   private editorDocument: EditorDocument = defaultEditorDocument;
   private worldDocument = "";
   private rendererDocument = defaultRendererDocument;
@@ -241,7 +242,7 @@ export class CodeEditorComponent {
     this.editorDocument = { code: example.body, mode };
     this.worldDocument = example.world ?? serializeWorldDocument(exampleConfiguration);
     this.rendererDocument = example.renderer ?? defaultRendererDocument;
-    
+
     this.app.saveWorldDocument(this.worldDocument);
     this.app.saveRendererDocument(this.rendererDocument);
     this.app.saveEditor(this.editorDocument);
@@ -254,7 +255,7 @@ export class CodeEditorComponent {
     }
     this.savedViews = {};
     this.savedStates = {};
-    
+
     if (mode === "full-scala") {
       this.fullScalaBuffer = code;
       this.easyScalaBuffer = "";
@@ -264,7 +265,7 @@ export class CodeEditorComponent {
     }
     this.activeEditorMode = mode;
     this.editorDocument = { code, mode };
-    
+
     if (world !== undefined) {
       this.worldDocument = world;
       this.app.saveWorldDocument(world);
@@ -273,10 +274,9 @@ export class CodeEditorComponent {
       this.rendererDocument = renderer;
       this.app.saveRendererDocument(renderer);
     }
-    
+
     this.app.saveEditor(this.editorDocument);
   }
-
 
   switchEditorMode(newMode: EditorDocument["mode"]): void {
     if (newMode === this.activeEditorMode) {
@@ -335,21 +335,25 @@ export class CodeEditorComponent {
           extensions.push(EditorState.readOnly.of(true));
           extensions.push(EditorView.editable.of(false));
         } else {
-          extensions.push(autocompletion({
-            // Both sources are merged by CodeMirror, so the catalog paints immediately and
-            // the presentation compiler's answers drop into the already-open popup.
-            override: [(context) => this.provideHints(context)],
-            defaultKeymap: true,
-          }));
+          extensions.push(
+            autocompletion({
+              // Both sources are merged by CodeMirror, so the catalog paints immediately and
+              // the presentation compiler's answers drop into the already-open popup.
+              override: [(context) => this.provideHints(context)],
+              defaultKeymap: true,
+            }),
+          );
           extensions.push(hoverTooltip((view, pos, side) => this.provideHover(view, pos, side)));
           extensions.push(lintGutter());
-          extensions.push(linter((view) => this.provideDiagnostics(view), {
-            delay: 300,
-            needsRefresh: (update) =>
-              update.transactions.some((transaction) =>
-                transaction.effects.some((effect) => effect.is(compileProblemsChanged)),
-              ),
-          }));
+          extensions.push(
+            linter((view) => this.provideDiagnostics(view), {
+              delay: 300,
+              needsRefresh: (update) =>
+                update.transactions.some((transaction) =>
+                  transaction.effects.some((effect) => effect.is(compileProblemsChanged)),
+                ),
+            }),
+          );
         }
 
         if (this.activePlaygroundDocument === "renderer") {
@@ -358,12 +362,14 @@ export class CodeEditorComponent {
           extensions.push(StreamLanguage.define(scala));
         }
 
-        extensions.push(EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            const currentValue = update.state.doc.toString();
-            this.handleContentChanged(currentValue);
-          }
-        }));
+        extensions.push(
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged) {
+              const currentValue = update.state.doc.toString();
+              this.handleContentChanged(currentValue);
+            }
+          }),
+        );
 
         const cleanExtensions = cleanExtensionsRecursive(extensions);
 
@@ -423,7 +429,7 @@ export class CodeEditorComponent {
   }
 
   getActiveEditorText(): string {
-    let rawText = "";
+    let rawText: string;
     if (this.activePlaygroundDocument === "world") {
       rawText = this.worldDocument;
     } else if (this.activePlaygroundDocument === "renderer") {
@@ -512,8 +518,7 @@ export class CodeEditorComponent {
       return null;
     }
 
-    const catalog =
-      tab === "code" ? CODE_SUGGESTIONS : tab === "world" ? WORLD_SUGGESTIONS : RENDERER_SUGGESTIONS;
+    const catalog = tab === "code" ? CODE_SUGGESTIONS : tab === "world" ? WORLD_SUGGESTIONS : RENDERER_SUGGESTIONS;
     const locals = extractLocalSuggestions(context.state.doc.toString(), tab);
     const options = [...this.metalsHintsFor(context), ...locals.map(toCompletion), ...catalog.map(toCompletion)];
 
@@ -569,12 +574,7 @@ export class CodeEditorComponent {
     return [];
   }
 
-  private async fetchMetalsHints(
-    tab: "code" | "world",
-    text: string,
-    pos: number,
-    key: string,
-  ): Promise<void> {
+  private async fetchMetalsHints(tab: "code" | "world", text: string, pos: number, key: string): Promise<void> {
     if (!this.metals || this.metalsPending.has(key)) {
       return;
     }
@@ -812,7 +812,7 @@ function worldDiagnostic(error: unknown, view: EditorView): Diagnostic {
   const message = error instanceof Error ? error.message : String(error);
   const anchor = error instanceof WorldDocumentError ? error.anchor : undefined;
   const at = anchor ? view.state.doc.toString().indexOf(anchor) : -1;
-  const from = at >= 0 ? at : toOffset(view.state.doc, 1, 0) ?? 0;
+  const from = at >= 0 ? at : (toOffset(view.state.doc, 1, 0) ?? 0);
   const to = at >= 0 ? at + anchor!.length : Math.min(from + 1, view.state.doc.length);
   return { from, to, severity: "error", source: "world", message };
 }
@@ -822,10 +822,7 @@ function cleanExtensionsRecursive(ext: any): any {
     return null;
   }
   if (Array.isArray(ext)) {
-    return ext
-      .map(cleanExtensionsRecursive)
-      .filter((x) => x !== null && x !== undefined);
+    return ext.map(cleanExtensionsRecursive).filter((x) => x !== null && x !== undefined);
   }
   return ext;
 }
-

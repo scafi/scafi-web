@@ -196,7 +196,8 @@ export class ScafiWebEmbedGenerator {
           <optgroup label="${escapeHtml(group.groupName)}">
             ${group.examples
               .map(
-                (example) => `<option value="${escapeHtml(example.name)}" ${selected(this.selectedExample === example.name)}>${escapeHtml(example.name)}</option>`,
+                (example) =>
+                  `<option value="${escapeHtml(example.name)}" ${selected(this.selectedExample === example.name)}>${escapeHtml(example.name)}</option>`,
               )
               .join("")}
           </optgroup>
@@ -276,7 +277,7 @@ export class ScafiWebEmbedGenerator {
     copyBtn?.addEventListener("click", () => {
       const snippet = this.root.querySelector(".gen-snippet-code code")?.textContent ?? "";
       void navigator.clipboard.writeText(snippet);
-      
+
       const originalText = copyBtn.innerHTML;
       copyBtn.innerHTML = `${iconCheck()} Copied!`;
       copyBtn.classList.add("copied");
@@ -290,11 +291,7 @@ export class ScafiWebEmbedGenerator {
 
 // Helpers
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function selected(value: boolean): string {

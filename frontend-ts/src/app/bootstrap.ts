@@ -8,7 +8,8 @@ export function renderBootstrap(root: HTMLElement): void {
   let isScala3 = params.get("scala") === "3" || params.get("scalaVersion")?.startsWith("3");
 
   if (!params.has("scala") && !params.has("scalaVersion")) {
-    const savedVersion = typeof window !== "undefined" && window.localStorage ? window.localStorage.getItem("scala-version") : null;
+    const savedVersion =
+      typeof window !== "undefined" && window.localStorage ? window.localStorage.getItem("scala-version") : null;
     if (savedVersion) {
       isScala3 = savedVersion.startsWith("3.");
     }

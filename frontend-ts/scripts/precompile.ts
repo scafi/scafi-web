@@ -22,8 +22,12 @@ function fetchEventSource(url: string): EventSourceLike {
       for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
         buffer += decoder.decode(chunk, { stream: true }).replace(/\r\n/g, "\n");
         for (let end = buffer.indexOf("\n\n"); end >= 0; end = buffer.indexOf("\n\n")) {
-          const data = buffer.slice(0, end).split("\n").filter((line) => line.startsWith("data:"))
-            .map((line) => line.slice(5).trimStart()).join("\n");
+          const data = buffer
+            .slice(0, end)
+            .split("\n")
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5).trimStart())
+            .join("\n");
           buffer = buffer.slice(end + 2);
           if (data) source.onmessage?.({ data });
         }
@@ -37,8 +41,14 @@ function fetchEventSource(url: string): EventSourceLike {
 
 const examples: ExampleGroup[] = JSON.parse(await readFile("public/config/examples.json", "utf8"));
 const embeds = (await readFile("scripts/precompiled-embeds.txt", "utf8"))
-  .split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
-const queries = ["", ...examples.flatMap((group) => group.examples.map((e) => `example=${encodeURIComponent(e.name)}`)), ...embeds];
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line && !line.startsWith("#"));
+const queries = [
+  "",
+  ...examples.flatMap((group) => group.examples.map((e) => `example=${encodeURIComponent(e.name)}`)),
+  ...embeds,
+];
 const service = new ScastieService({ scalaVersion: SCALA_VERSION, eventSourceFactory: fetchEventSource });
 
 async function precompile(query: string): Promise<void> {
@@ -57,6 +67,8 @@ async function precompile(query: string): Promise<void> {
 }
 
 const pending = [...new Set(queries)];
-await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
-  while (pending.length > 0) await precompile(pending.shift()!);
-}));
+await Promise.all(
+  Array.from({ length: CONCURRENCY }, async () => {
+    while (pending.length > 0) await precompile(pending.shift()!);
+  }),
+);

@@ -1,4 +1,4 @@
-import type { GraphSnapshot, MatrixValue, StandaloneNodeState, StandaloneState } from "../../domain/contracts";
+import type { GraphSnapshot, MatrixValue, StandaloneNodeState } from "../../domain/contracts";
 
 export interface ParseResult {
   graph: GraphSnapshot;
@@ -139,7 +139,7 @@ export class StandaloneStateAdapter {
         if (x === undefined || y === undefined) {
           continue;
         }
-        const labels = (n.length >= 4 && isRecord(n[3])) ? normalizeLabels(n[3], false) : {};
+        const labels = n.length >= 4 && isRecord(n[3]) ? normalizeLabels(n[3], false) : {};
         nodes.push({ id, position: { x, y }, labels });
         knownIds.add(id);
       }
@@ -189,9 +189,7 @@ export class StandaloneStateAdapter {
       .filter((edge) => {
         const valid = knownIds.has(edge.from) && knownIds.has(edge.to);
         if (!valid) {
-          warnings.push(
-            `Dropping standalone edge ${edge.from} -> ${edge.to} because at least one node is missing`,
-          );
+          warnings.push(`Dropping standalone edge ${edge.from} -> ${edge.to} because at least one node is missing`);
         }
         return valid;
       });

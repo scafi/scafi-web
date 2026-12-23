@@ -39,11 +39,11 @@ export function serializeWorldDocument(configuration: SupportConfiguration): str
 
 function evaluateExpr(expr: string, vars: Record<string, any>): any {
   let cleaned = expr.trim();
-  
+
   if (Object.prototype.hasOwnProperty.call(vars, cleaned)) {
     return vars[cleaned];
   }
-  
+
   // Handle Range: "A to B"
   if (cleaned.includes("to")) {
     const parts = cleaned.split("to");
@@ -93,7 +93,7 @@ function evaluateExpr(expr: string, vars: Record<string, any>): any {
     }
   } else {
     // String literals
-    if (cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
+    if (cleaned.startsWith('"') && cleaned.endsWith('"')) {
       evaluatedValue = cleaned.slice(1, -1);
     } else if (cleaned === "true") {
       evaluatedValue = true;
@@ -138,7 +138,8 @@ export function preprocessWorldDocument(document: string): string {
   content = content.replace(/val\s+[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*[^\n;]+;?\n?/g, "");
 
   // Parse and unroll loops: for (i <- 31 to 38) { ... } or for (i <- range_var) { ... }
-  const forRegex = /for\s*\(\s*(?<loopVar>[a-zA-Z_][a-zA-Z0-9_]*)\s*<-\s*(?<rangeExpr>[^)]+)\)\s*\{(?<body>[\s\S]*?)\}/g;
+  const forRegex =
+    /for\s*\(\s*(?<loopVar>[a-zA-Z_][a-zA-Z0-9_]*)\s*<-\s*(?<rangeExpr>[^)]+)\)\s*\{(?<body>[\s\S]*?)\}/g;
   let forMatch;
   while ((forMatch = forRegex.exec(content)) !== null) {
     const matchedText = forMatch[0];
@@ -176,7 +177,7 @@ export function preprocessWorldDocument(document: string): string {
   for (const [name, val] of Object.entries(variables)) {
     if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
       const escapedVal = typeof val === "string" ? `"${val}"` : String(val);
-      
+
       // Substitute for .initial(name, ...)
       const initialRegex = new RegExp(`\\.initial\\(\\s*${name}\\s*,`, "g");
       content = content.replace(initialRegex, `.initial(${escapedVal},`);
@@ -216,10 +217,10 @@ export function parseWorldDocument(document: string): SupportConfiguration {
     ]),
   );
   const parsedRandomSensors = Object.fromEntries(
-    Array.from(trimmed.matchAll(/\.randomSensor\(\s*"(?<name>(?:\\.|[^"\\])*)"\s*,\s*(?<min>[^,]+)\s*,\s*(?<max>[^)]+)\)/g), (match) => [
-      unescapeScalaString(match.groups?.name ?? ""),
-      parseScalarLiteral(match.groups?.min ?? "0.0"),
-    ]),
+    Array.from(
+      trimmed.matchAll(/\.randomSensor\(\s*"(?<name>(?:\\.|[^"\\])*)"\s*,\s*(?<min>[^,]+)\s*,\s*(?<max>[^)]+)\)/g),
+      (match) => [unescapeScalaString(match.groups?.name ?? ""), parseScalarLiteral(match.groups?.min ?? "0.0")],
+    ),
   );
   const sensors = { ...parsedSensors, ...parsedRandomSensors };
   const initialValues = Array.from(
@@ -239,7 +240,11 @@ export function parseWorldDocument(document: string): SupportConfiguration {
   );
   const seeds = seedMatch?.groups
     ? {
-        configSeed: parseNumericLiteral(seedMatch.groups.config, ".seed(config = ...) requires a numeric literal", ".seed("),
+        configSeed: parseNumericLiteral(
+          seedMatch.groups.config,
+          ".seed(config = ...) requires a numeric literal",
+          ".seed(",
+        ),
         simulationSeed: parseNumericLiteral(
           seedMatch.groups.simulation,
           ".seed(simulation = ...) requires a numeric literal",
@@ -337,7 +342,11 @@ function parseNetwork(document: string): SupportConfiguration["network"] {
       cols: parseNumericLiteral(grid.groups.cols, ".grid(cols = ...) requires a numeric literal", ".grid("),
       stepX: parseNumericLiteral(grid.groups.stepX, ".grid(stepX = ...) requires a numeric literal", ".grid("),
       stepY: parseNumericLiteral(grid.groups.stepY, ".grid(stepY = ...) requires a numeric literal", ".grid("),
-      tolerance: parseNumericLiteral(grid.groups.tolerance, ".grid(tolerance = ...) requires a numeric literal", ".grid("),
+      tolerance: parseNumericLiteral(
+        grid.groups.tolerance,
+        ".grid(tolerance = ...) requires a numeric literal",
+        ".grid(",
+      ),
     };
   }
   const random = document.match(
@@ -348,7 +357,11 @@ function parseNetwork(document: string): SupportConfiguration["network"] {
       kind: "random",
       min: parseNumericLiteral(random.groups.min, ".random(min = ...) requires a numeric literal", ".random("),
       max: parseNumericLiteral(random.groups.max, ".random(max = ...) requires a numeric literal", ".random("),
-      howMany: parseNumericLiteral(random.groups.howMany, ".random(howMany = ...) requires a numeric literal", ".random("),
+      howMany: parseNumericLiteral(
+        random.groups.howMany,
+        ".random(howMany = ...) requires a numeric literal",
+        ".random(",
+      ),
     };
   }
   throw new WorldDocumentError("World document requires either .grid(...) or .random(...)");
@@ -381,7 +394,11 @@ function parseMatrix(document: string): SupportConfiguration["deviceShape"]["sen
     ),
   );
   return {
-    dimension: parseNumericLiteral(matrixPixels.groups.dimension, ".matrixPixels(dimension = ...) requires a numeric literal", ".matrixPixels("),
+    dimension: parseNumericLiteral(
+      matrixPixels.groups.dimension,
+      ".matrixPixels(dimension = ...) requires a numeric literal",
+      ".matrixPixels(",
+    ),
     pixels,
   };
 }
@@ -430,7 +447,7 @@ function parseScalarLiteral(value: string): unknown {
   if (trimmed === "false") {
     return false;
   }
-  if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
     return JSON.parse(trimmed);
   }
   const numeric = Number(trimmed);
@@ -476,10 +493,10 @@ function isUniformMatrix(value: unknown): value is { dimension: number; pixels: 
 function isMatrixValue(value: unknown): value is { dimension: number; pixels: Record<string, string> } {
   return Boolean(
     value &&
-      typeof value === "object" &&
-      "dimension" in value &&
-      "pixels" in value &&
-      typeof (value as { dimension: unknown }).dimension === "number",
+    typeof value === "object" &&
+    "dimension" in value &&
+    "pixels" in value &&
+    typeof (value as { dimension: unknown }).dimension === "number",
   );
 }
 

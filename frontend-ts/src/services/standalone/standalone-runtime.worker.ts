@@ -18,9 +18,7 @@ type WorkerRequest =
   | { id: number; type: "getState"; options?: { excludeEdges?: boolean; compact?: boolean } }
   | { id: number; type: "dispose" };
 
-type WorkerResponse =
-  | { id: number; ok: true; value?: unknown }
-  | { id: number; ok: false; error: string };
+type WorkerResponse = { id: number; ok: true; value?: unknown } | { id: number; ok: false; error: string };
 
 let runtime: StandaloneRuntimeApi | undefined;
 

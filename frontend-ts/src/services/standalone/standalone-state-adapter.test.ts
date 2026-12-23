@@ -22,15 +22,16 @@ describe("StandaloneStateAdapter", () => {
         },
         { id: "1", x: 30, y: 40, source: true },
       ],
-      edges: [["0", "1"], ["1", "missing"]],
+      edges: [
+        ["0", "1"],
+        ["1", "missing"],
+      ],
     });
 
     expect(result).toBeDefined();
     expect(result?.graph.nodes).toHaveLength(2);
     expect(result?.graph.edges).toEqual([{ from: "0", to: "1" }]);
-    expect(result?.warnings).toContain(
-      "Dropping standalone edge 1 -> missing because at least one node is missing",
-    );
+    expect(result?.warnings).toContain("Dropping standalone edge 1 -> missing because at least one node is missing");
     expect(result?.graph.nodes[0]?.labels.matrix).toEqual({
       dimension: 2,
       pixels: {
@@ -71,9 +72,7 @@ describe("StandaloneStateAdapter", () => {
     expect(result?.graph.nodes[1]?.id).toBe("1");
     expect(result?.graph.nodes[1]?.position).toEqual({ x: 30, y: 40 });
     expect(result?.graph.edges).toEqual([{ from: "0", to: "1" }]);
-    expect(result?.warnings).toContain(
-      "Dropping standalone edge 1 -> missing because at least one node is missing",
-    );
+    expect(result?.warnings).toContain("Dropping standalone edge 1 -> missing because at least one node is missing");
     expect(result?.graph.nodes[0]?.labels.matrix).toEqual({
       dimension: 2,
       pixels: {
