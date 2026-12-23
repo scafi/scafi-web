@@ -71,6 +71,9 @@ type PerformanceMetrics = {
 
 let sensorDraftCounter = 0;
 
+/** Duration of the panel transition: keep in sync with --panel-motion in styles.css. */
+const PANEL_MOTION_MS = 400;
+
 export class ScafiWebUiShell {
   private examples: ExampleGroup[] = [];
   private examplesError?: string;
@@ -1327,7 +1330,7 @@ export class ScafiWebUiShell {
 
   private animateCollapseResize(): void {
     const startTime = performance.now();
-    const duration = 450; // matching CSS transition time
+    const duration = PANEL_MOTION_MS + 100; // the transition starts a frame after the click
     const tick = () => {
       const elapsed = performance.now() - startTime;
       if (this.renderer && this.renderer.updateSize()) {
