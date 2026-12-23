@@ -2179,9 +2179,9 @@ textarea {
   color: var(--accent-contrast);
 }
 
-/* --- Schermata di Compilazione (Loading Overlay & Animations) --- */
+/* --- Compilation screen (loading overlay and animations) --- */
 
-/* Animazione di rotazione per le icone di stato e caricamento */
+/* Spin animation for the status and loading icons */
 .spin-icon {
   animation: spin 1s linear infinite;
   transform-origin: center;
@@ -2195,7 +2195,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--scrim); /* Glassmorphism intonato a --panel-strong */
+  background: var(--scrim); /* Glassmorphism matching --panel-strong */
   backdrop-filter: blur(8px) saturate(140%);
   -webkit-backdrop-filter: blur(8px) saturate(140%);
   z-index: var(--z-overlay);
@@ -2205,7 +2205,7 @@ textarea {
 }
 
 [data-theme="light"] .compiling-overlay {
-  background: var(--scrim); /* Glassmorphism per tema chiaro */
+  background: var(--scrim); /* Glassmorphism for the light theme */
   border: 1px solid var(--line);
 }
 
@@ -2221,7 +2221,7 @@ textarea {
   width: 50px;
   height: 50px;
   border: 3.5px solid var(--line-strong);
-  border-top: 3.5px solid var(--accent-cool); /* Blu brillante della terna ScaFi */
+  border-top: 3.5px solid var(--accent-cool); /* Bright blue of the ScaFi palette */
   border-right: 3.5px solid var(--accent-cool);
   border-radius: 50%;
   animation: spin 0.85s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
@@ -2254,7 +2254,7 @@ textarea {
   animation: compileTextPulse 1.8s ease-in-out infinite;
 }
 
-/* Animazioni CSS ad alte prestazioni */
+/* High-performance CSS animations */
 @keyframes spin {
   0% {
     transform: rotate(0deg);
