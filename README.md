@@ -1,6 +1,5 @@
 # ScaFi Web
 
-[![DOI](https://zenodo.org/badge/340867650.svg)](https://zenodo.org/badge/latestdoi/340867650)
 [![CI](https://github.com/scafi/scafi-web/actions/workflows/frontend-deploy.yml/badge.svg?branch=master)](https://github.com/scafi/scafi-web/actions/workflows/frontend-deploy.yml)
 
 ScaFi Web is an online playground for [ScaFi](https://scafi.github.io/), a Scala toolkit for Aggregate Programming.
