@@ -71,6 +71,9 @@ type PerformanceMetrics = {
 
 let sensorDraftCounter = 0;
 
+/** Duration of the panel transition: keep in sync with --panel-motion in styles.css. */
+const PANEL_MOTION_MS = 400;
+
 export class ScafiWebUiShell {
   private examples: ExampleGroup[] = [];
   private examplesError?: string;
@@ -728,7 +731,7 @@ export class ScafiWebUiShell {
           this.nodeInspector.attachListeners();
           this.attachSelectionExtraListeners(state);
         } else {
-          // Soltanto aggiornamento selettivo dei testi dinamici per evitare flicker e perdita di focus degli input
+          // Update only the dynamic texts, to avoid flicker and inputs losing focus
           const selectedNodes = this.selectedNodes(state.graph.nodes);
           if (selectedNodes.length > 0) {
             const primaryNode = selectedNodes[0];
@@ -1327,7 +1330,7 @@ export class ScafiWebUiShell {
 
   private animateCollapseResize(): void {
     const startTime = performance.now();
-    const duration = 450; // matching CSS transition time
+    const duration = PANEL_MOTION_MS + 100; // the transition starts a frame after the click
     const tick = () => {
       const elapsed = performance.now() - startTime;
       if (this.renderer && this.renderer.updateSize()) {
@@ -1467,7 +1470,7 @@ export class ScafiWebUiShell {
     if (this.selectedNodeIds.length > 0) {
       this.app.toggleSensor(sensorName, this.selectedNodeIds);
 
-      // Aggiorna subito il valore visualizzato nell'input del sensore per un feedback immediato ed evita disallineamenti
+      // Update the value shown in the sensor input right away, for immediate feedback and to keep it in sync
       const selectionSlot = this.root.querySelector<HTMLElement>("[data-selection-panel]");
       if (selectionSlot) {
         const escapedName = sensorName.replaceAll('"', '\\"');

@@ -206,7 +206,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
     const graph = state.graph;
     const isLoaded = state.execution.status === "ready" || state.execution.status === "daemon";
 
-    // Gestione degli overlay HTML di avvio o grafico vuoto
+    // Handle the HTML overlays for startup and for an empty graph
     if (!isLoaded) {
       this.canvas.style.display = "none";
       if (!this.container.querySelector(".viz-startup-overlay")) {
@@ -231,24 +231,24 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
       return;
     }
 
-    // Nasconde gli overlay e mostra il Canvas attivo
+    // Hide the overlays and show the canvas
     this.canvas.style.display = "block";
     this.container.querySelectorAll(".viz-startup-overlay, .empty-graph").forEach((el) => el.remove());
 
-    // Cursore del Canvas in base alla modalità d'interazione
+    // Set the canvas cursor for the interaction mode
     if (this.graphInteractionMode === "pan") {
       this.canvas.style.cursor = this.viewportDragState ? "grabbing" : "grab";
     } else {
       this.canvas.style.cursor = "default";
     }
 
-    // Assicura l'aggancio dei listener esattamente una volta sul Canvas
+    // Attach the canvas listeners exactly once
     if (!this.listenersAttached) {
       this.attachEventListeners();
       this.listenersAttached = true;
     }
 
-    // Disegna l'intero grafico sul Canvas
+    // Draw the whole graph
     this.draw();
     this.scheduleGraphViewportAnimation();
   }
@@ -431,7 +431,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
     const nodeSize = this.visualization?.nodeSize ?? 8;
     const nodes = this.activeState.graph.nodes;
 
-    // Cerca dall'ultimo al primo per cliccare sul nodo visualmente in cima
+    // Search from last to first, to pick the topmost node
     for (let i = nodes.length - 1; i >= 0; i--) {
       const node = nodes[i];
       const projected = projectPoint(node.position, this.graphProjection);
@@ -466,7 +466,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
     this.ctx.save();
     this.ctx.scale(dpr, dpr);
 
-    // 1. Sfondo del tabellone di gioco (Rounded Rect)
+    // 1. Board background (rounded rectangle)
     this.ctx.beginPath();
     if (this.ctx.roundRect) {
       this.ctx.roundRect(0, 0, width, height, 26);
@@ -483,7 +483,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
 
     const isLightTheme = document.documentElement.getAttribute("data-theme") === "light";
 
-    // 2. Disegno degli Archi (Collegamenti di rete)
+    // 2. Edges (network links)
     // Edges sharing a stroke style are accumulated into one path and stroked together. With
     // default styling that is a single stroke() for the whole network rather than one per
     // edge, which is what made a few thousand links unaffordable.
@@ -550,7 +550,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
     const accentVar = this.cachedAccentColor;
     const accentCoolVar = this.cachedAccentCoolColor;
 
-    // 3. Disegno dei Nodi
+    // 3. Nodes
     const totalNodes = graph.nodes.length;
     for (let nodeIndex = 0; nodeIndex < totalNodes; nodeIndex++) {
       const node = graph.nodes[nodeIndex];
@@ -573,9 +573,9 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
 
       const nodeSize = nodeState.nodeSize;
 
-      // Risolve il colore primario del nodo
+      // Resolve the primary color of the node
       const fill = nodeState.fill;
-      // Risolve variabili CSS se presenti (usando i valori pre-risolti)
+      // Resolve CSS variables, if any, with the pre-resolved values
       let resolvedFill = fill;
       if (fill.startsWith("var(")) {
         const varName = fill.substring(4, fill.length - 1).trim();
@@ -592,7 +592,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
 
       this.ctx.save();
 
-      // Disegna l'anello di selezione
+      // Draw the selection ring
       if (selected) {
         this.ctx.beginPath();
         this.ctx.arc(px, py, nodeSize + 3, 0, Math.PI * 2);
@@ -601,14 +601,14 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         this.ctx.stroke();
       }
 
-      // Disegna il nodo (cerchio pieno)
+      // Draw the node (filled circle)
       this.ctx.beginPath();
       this.ctx.arc(px, py, nodeSize, 0, Math.PI * 2);
       this.ctx.fillStyle = resolvedFill;
       this.ctx.globalAlpha = nodeState.fillOpacity;
       this.ctx.fill();
 
-      // Disegna il contorno dell'effetto export attivo (o qualsiasi stroke specificato)
+      // Draw the outline of the active export effect, or any other given stroke
       if (nodeState.stroke) {
         this.ctx.beginPath();
         this.ctx.arc(px, py, nodeSize, 0, Math.PI * 2);
@@ -620,9 +620,9 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
 
       this.ctx.restore();
 
-      // 3.5 Disegna gli overlay a matrice e booleani, e custom overlays (come le frecce della direzione!)
+      // 3.5 Matrix, boolean and custom overlays (such as direction arrows)
 
-      // Matrice (se abilitata)
+      // Matrix (if enabled)
       const matrix = node.labels.matrix;
       if (nodeState.renderMatrix && isMatrixValue(matrix)) {
         const matrixSize = nodeSize * (totalNodes > 64 && !selected ? 1.25 : 1.8);
@@ -641,7 +641,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         this.ctx.restore();
       }
 
-      // Booleani (se abilitati)
+      // Booleans (if enabled)
       const booleanBadgesEnabled = nodeState.renderBooleans && shouldRenderBooleanBadges(totalNodes, selected);
       if (booleanBadgesEnabled) {
         const ctx = this.ctx;
@@ -672,7 +672,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         }
       }
 
-      // Overlays custom (Rings, Dots, Arrows, Text)
+      // Custom overlays (rings, dots, arrows, text)
       if (nodeState.overlays && nodeState.overlays.length > 0) {
         for (const overlay of nodeState.overlays) {
           this.ctx.save();
@@ -717,7 +717,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
               const color = overlay.stroke ?? "#a5d6ff";
               const strokeWidth = overlay.strokeWidth ?? 2.5;
 
-              // Linea
+              // Line
               this.ctx.beginPath();
               this.ctx.moveTo(px, py);
               this.ctx.lineTo(tipX, tipY);
@@ -725,7 +725,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
               this.ctx.lineWidth = strokeWidth;
               this.ctx.stroke();
 
-              // Punta freccia
+              // Arrowhead
               this.ctx.beginPath();
               this.ctx.moveTo(tipX, tipY);
               this.ctx.lineTo(baseX + pw, baseY + ph);
@@ -741,10 +741,10 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         }
       }
 
-      // 4. Disegno dei Testi (Label del nodo) - disabilitato in lightweight renderer per performance
+      // 4. Node labels: disabled in the lightweight renderer for performance
     }
 
-    // 5. Disegno della Scatola di Selezione (Selection Box)
+    // 5. Selection box
     if (this.selectionBoxState) {
       const rect = this.currentSelectionRect();
       if (rect) {
