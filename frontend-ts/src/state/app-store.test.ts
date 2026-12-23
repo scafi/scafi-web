@@ -168,7 +168,7 @@ class WorldDrivenRuntime extends FakeRuntime {
 }
 
 class StaleAfterTickRuntime extends FakeRuntime {
-  override setSensorValue(sensorName: string, nodeIds: string[], value: unknown): void {
+  override setSensorValue(_sensorName: string, _nodeIds: string[], _value: unknown): void {
     // Do NOT update labels — simulate a lagging sync where the runtime hasn't processed the change yet
   }
 

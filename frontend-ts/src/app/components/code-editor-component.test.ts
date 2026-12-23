@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { CodeEditorComponent } from "./code-editor-component";
-import type { EditorDocument, ExampleDefinition, SupportConfiguration } from "../../domain/contracts";
+import type { ExampleDefinition, SupportConfiguration } from "../../domain/contracts";
 
 vi.mock("@codemirror/view", () => {
   class MockEditorView {

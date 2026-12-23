@@ -1,18 +1,12 @@
-import { convertEasyScalaToFull } from "../services/scastie/easy-scala";
 import { parseWorldDocument, serializeWorldDocument, tryParseWorldDocument } from "../services/config/world-document";
 import {
   compileRendererDocument,
   createDefaultVisualizationState,
-  defaultRendererDocument,
   resolveVisualizationState,
   summarizeActiveRenderers,
   visualizationToRendererDefaults,
   type EdgeRendererEvaluator,
   type NodeRendererEvaluator,
-  type NodeRenderDefaults,
-  type NodeRenderOverlay,
-  type NodeRenderOutput,
-  type EdgeRenderDefaults,
   type RendererDocumentContext,
   type RendererDocumentEvaluator,
   type VisualizationState,
@@ -28,7 +22,7 @@ import type {
   Vec2,
 } from "../domain/contracts";
 import type { AppState } from "../state/app-store";
-import { defaultConfiguration, defaultEditorDocument } from "./defaults";
+import { defaultConfiguration } from "./defaults";
 import { ScafiWebApp } from "./scafi-web-app";
 
 // Components
@@ -780,7 +774,7 @@ export class ScafiWebUiShell {
     this.recordUiUpdate(renderStartedAt);
   }
 
-  private attachSelectionExtraListeners(state: AppState): void {
+  private attachSelectionExtraListeners(_state: AppState): void {
     this.bindButton("inspector-start-daemon", () => {
       const activeSpeedBtn = this.root.querySelector<HTMLButtonElement>(".speed-pill.is-active");
       const speed = Number(activeSpeedBtn?.dataset.speed ?? 30);
@@ -912,7 +906,6 @@ export class ScafiWebUiShell {
   }
 
   private renderVisualizationSettings(): string {
-    const visibleSensors = Array.from(this.visualization.visibleSensors);
     return `
       <div class="settings-tray">
         <div class="settings-group">

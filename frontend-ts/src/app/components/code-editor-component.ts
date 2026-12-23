@@ -429,7 +429,7 @@ export class CodeEditorComponent {
   }
 
   getActiveEditorText(): string {
-    let rawText = "";
+    let rawText: string;
     if (this.activePlaygroundDocument === "world") {
       rawText = this.worldDocument;
     } else if (this.activePlaygroundDocument === "renderer") {

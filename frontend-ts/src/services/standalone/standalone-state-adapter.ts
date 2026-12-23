@@ -1,4 +1,4 @@
-import type { GraphSnapshot, MatrixValue, StandaloneNodeState, StandaloneState } from "../../domain/contracts";
+import type { GraphSnapshot, MatrixValue, StandaloneNodeState } from "../../domain/contracts";
 
 export interface ParseResult {
   graph: GraphSnapshot;

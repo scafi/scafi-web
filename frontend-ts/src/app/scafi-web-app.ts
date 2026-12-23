@@ -142,7 +142,7 @@ export class ScafiWebApp {
   }
 
   private async refreshExamples(): Promise<void> {
-    let builtIn: ExampleGroup[] = [];
+    let builtIn: ExampleGroup[];
     try {
       builtIn = await this.exampleService.loadRemote();
     } catch {

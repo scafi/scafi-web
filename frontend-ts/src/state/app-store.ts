@@ -12,7 +12,6 @@ import type {
 import { CompilationFailedError, ScastieService, type ScalaSourceMode } from "../services/scastie/scastie-service";
 import type { WrappedSource } from "../services/scastie/source-map";
 import { RuntimeConfigSerializer } from "../services/serialization/runtime-config-serializer";
-import { StandaloneRuntimeLoader } from "../services/standalone/standalone-runtime-loader";
 import { StandaloneSessionManager } from "../services/standalone/session-manager";
 import { StandaloneStateAdapter } from "../services/standalone/standalone-state-adapter";
 import { tryParseWorldDocument } from "../services/config/world-document";

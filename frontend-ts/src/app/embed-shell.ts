@@ -1,8 +1,7 @@
-import { parseWorldDocument, tryParseWorldDocument, serializeWorldDocument } from "../services/config/world-document";
+import { serializeWorldDocument } from "../services/config/world-document";
 import {
   compileRendererDocument,
   createDefaultVisualizationState,
-  defaultRendererDocument,
   resolveVisualizationState,
   visualizationToRendererDefaults,
   type EdgeRendererEvaluator,
@@ -12,7 +11,7 @@ import {
   type VisualizationState,
 } from "./renderer-document";
 
-import type { EditorDocument, ExampleDefinition, ExampleGroup, SupportConfiguration, Vec2 } from "../domain/contracts";
+import type { Vec2 } from "../domain/contracts";
 import type { AppState } from "../state/app-store";
 import { resolveEmbedProgram } from "./embed-program";
 import { ScafiWebApp } from "./scafi-web-app";
@@ -697,10 +696,6 @@ function iconRotateCcw(): string {
 
 function iconCode(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
-}
-
-function iconPlayLarge(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
 }
 
 function iconMove(): string {

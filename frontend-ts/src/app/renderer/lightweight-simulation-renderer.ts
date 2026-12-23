@@ -7,7 +7,6 @@ import type {
   EdgeRendererEvaluator,
   NodeRenderDefaults,
   NodeRenderOutput,
-  NodeRenderOverlay,
   EdgeRenderDefaults,
 } from "../renderer-document";
 import { normalizeNodeRenderLabels, normalizeNodeRenderOverlays } from "../renderer-document";
@@ -575,7 +574,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
       const nodeSize = nodeState.nodeSize;
 
       // Risolve il colore primario del nodo
-      let fill = nodeState.fill;
+      const fill = nodeState.fill;
       // Risolve variabili CSS se presenti (usando i valori pre-risolti)
       let resolvedFill = fill;
       if (fill.startsWith("var(")) {
@@ -654,7 +653,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
           const offsetX = -(nodeSize * (totalNodes > 64 && !selected ? 1.45 : 2.2));
 
           ctx.save();
-          booleans.forEach(([label, value], index) => {
+          booleans.forEach(([, value], index) => {
             const offsetY = index * (nodeSize * 1.55) - (booleans.length - 1) * nodeSize * 0.78;
             const color = value ? booleanColor(index) : "#ffffff";
             const opacity = value ? 1 : 0.2;
@@ -800,7 +799,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         strokeWidth: typeof output?.strokeWidth === "number" ? output.strokeWidth : defaults.strokeWidth,
         strokeOpacity: typeof output?.strokeOpacity === "number" ? output.strokeOpacity : defaults.strokeOpacity,
       };
-    } catch (error) {
+    } catch {
       return defaults;
     }
   }
@@ -882,7 +881,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
         renderExportEffect,
         overlays: normalizeNodeRenderOverlays(output?.overlays, defaults.overlays),
       };
-    } catch (error) {
+    } catch {
       return { ...defaults, hidden: false };
     }
   }
@@ -963,7 +962,7 @@ export class LightweightSimulationRenderer implements SimulationRenderer {
     }
   }
 
-  private patchAnimatedGraphViewport(viewport: GraphViewportState): boolean {
+  private patchAnimatedGraphViewport(_viewport: GraphViewportState): boolean {
     this.draw();
     return true;
   }

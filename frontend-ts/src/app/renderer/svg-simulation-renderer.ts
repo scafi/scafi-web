@@ -656,7 +656,7 @@ export class SvgSimulationRenderer implements SimulationRenderer {
         strokeWidth: typeof output?.strokeWidth === "number" ? output.strokeWidth : defaults.strokeWidth,
         strokeOpacity: typeof output?.strokeOpacity === "number" ? output.strokeOpacity : defaults.strokeOpacity,
       };
-    } catch (error) {
+    } catch {
       return defaults;
     }
   }
@@ -735,7 +735,7 @@ export class SvgSimulationRenderer implements SimulationRenderer {
         renderExportEffect,
         overlays: normalizeNodeRenderOverlays(output?.overlays, defaults.overlays),
       };
-    } catch (error) {
+    } catch {
       return { ...defaults, hidden: false };
     }
   }

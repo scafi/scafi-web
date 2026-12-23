@@ -1,5 +1,4 @@
-import type { GraphNode, Vec2 } from "../../domain/contracts";
-import type { AppState } from "../../state/app-store";
+import type { GraphNode } from "../../domain/contracts";
 import type { ScafiWebApp } from "../scafi-web-app";
 
 export interface NodeInspectorCallbacks {
@@ -188,7 +187,7 @@ export function formatInspectorJson(value: unknown): string {
   if (value === null || value === undefined) return "None";
   try {
     return JSON.stringify(value, null, 2);
-  } catch (error) {
+  } catch {
     return String(value);
   }
 }

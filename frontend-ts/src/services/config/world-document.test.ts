@@ -120,10 +120,7 @@ w
 
     const config = parseWorldDocument(document);
     expect(config.network.kind).toBe("grid");
-    // @ts-ignore
-    expect(config.network.rows).toBe(10);
-    // @ts-ignore
-    expect(config.network.cols).toBe(10);
+    expect(config.network).toMatchObject({ rows: 10, cols: 10 });
     expect(config.deviceShape.initialValues["31"]?.obstacle).toBe(true);
     expect(config.deviceShape.initialValues["38"]?.obstacle).toBe(true);
     expect(config.deviceShape.initialValues["100"]?.target).toBe(true);
