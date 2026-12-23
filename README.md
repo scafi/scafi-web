@@ -86,6 +86,14 @@ Scastie.
 | `standalone-runtime/` | The Scala template wrapped around each program before it is compiled |
 | `.github/workflows/` | Continuous integration, and deployment to GitHub Pages |
 
+Before opening a pull request, run the checks that CI enforces, from `frontend-ts/`:
+
+```bash
+npm run format:check && npm run lint && npm test && npm run build
+```
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org).
+
 Pushing a tag deploys the site to [scafi.github.io/web](https://scafi.github.io/web/).
 
 ## License

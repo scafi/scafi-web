@@ -10,6 +10,8 @@ npm ci               # install the dependencies
 npm run dev          # start the development server
 npm test             # run the unit tests
 npm run build        # type-check and build into dist/
+npm run lint         # check the code with ESLint
+npm run format       # format the code with Prettier
 npm run precompile   # precompile the examples and embeds through Scastie
 ```
 
